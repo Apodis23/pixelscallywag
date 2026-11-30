@@ -1,8 +1,16 @@
 // Bead Burrow service worker – offline after first load
-const V = 'beadburrow-0121c752bb';
+const V = 'beadburrow-ce6103368c';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'js/app.js'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
-self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('beadburrow-') && k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
+self.addEventListener('activate', e => {
+  e.waitUntil(caches.keys().then(ks => {
+    const old = ks.filter(k => k.startsWith('beadburrow-') && k !== V);
+    return Promise.all(old.map(k => caches.delete(k))).then(() => self.clients.claim()).then(() => {
+      // an update replaced an older version: reload open pages once so they show the new app
+      if (old.length) return self.clients.matchAll({ type: 'window' }).then(cs => cs.forEach(c => { try { c.navigate(c.url); } catch (err) { } }));
+    });
+  }));
+});
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
   e.respondWith(caches.match(e.request, { ignoreSearch: true }).then(hit => {
