@@ -146,8 +146,8 @@ button{cursor:pointer;border:0;background:none;padding:0}
 .lib-head h1{margin:0;font-size:26px;font-weight:900;letter-spacing:-.2px;flex:1}
 .lib-head .tag{font-size:12.5px;color:var(--muted);font-weight:700}
 .lib-body{flex:1;overflow-y:auto;padding:8px 14px calc(var(--safe-b) + 20px)}
-.figs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.fig{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:6px 4px 8px;text-align:center;font-size:12.5px;font-weight:800}
+.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.fig{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:6px 4px 8px;text-align:center;font-size:12.5px;font-weight:800;hyphens:auto;overflow-wrap:break-word;line-height:1.15}
 .fig img,.fig .ph{width:100%;aspect-ratio:1;border-radius:12px;object-fit:cover;display:block;background:#f8f0e3}
 .fig:active,.design:active{transform:scale(.97)}
 .designs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
