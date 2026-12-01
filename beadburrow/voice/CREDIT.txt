@@ -1,0 +1,14 @@
+Bead Burrow read-aloud voices
+=============================
+German: Piper voice de_DE-thorsten-medium.
+  Dataset: Thorsten-Voice (https://github.com/thorstenMueller/Thorsten-Voice), CC0.
+  Training: finetuned from the rdh base (nl_BE, CC0). Requires Piper 1.5+.
+  Official commercial-use list: OHF-Voice/piper1-gpl docs/COMMERCIAL_USE.md.
+  de_DE-thorsten-high was not used, because it is still derived from the Lessac voice.
+
+English: Piper voice en_US-ljspeech-high.
+  Dataset: LJ Speech (https://keithito.com/LJ-Speech-Dataset/), public domain.
+  Training: from scratch (Bryce Beattie).
+
+Engine: Piper 1.8 (used only to generate these files; not shipped).
+Audio in this folder is spoken renderings of the Bead Burrow guide.

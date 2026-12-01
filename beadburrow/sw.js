@@ -1,5 +1,5 @@
 // Bead Burrow service worker – offline after first load
-const V = 'beadburrow-890c935b96';
+const V = 'beadburrow-0e827fd763';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'js/app.js'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => {

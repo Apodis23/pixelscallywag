@@ -172,7 +172,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
 @keyframes fade{from{opacity:0}to{opacity:1}}
 #toast{position:fixed;left:50%;bottom:calc(var(--safe-b) + 84px);transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:10px 16px;border-radius:14px;font-weight:700;font-size:13.5px;opacity:0;transition:.25s;z-index:40;pointer-events:none;white-space:nowrap}
 #toast.show{opacity:1;transform:translateX(-50%)}
-@media (min-width:700px){#app{max-width:520px;margin:0 auto;border-left:1px solid var(--line);border-right:1px solid var(--line)}}
+@media (min-width:700px) and (max-width:799px){#app{max-width:520px;margin:0 auto;border-left:1px solid var(--line);border-right:1px solid var(--line)}}
 .pill.round{width:38px;height:38px;padding:0;justify-content:center}
 .pill.round svg{width:19px;height:19px}
 .photo-cta{display:flex;align-items:center;gap:14px;width:100%;margin-top:10px;padding:14px;border-radius:20px;background:linear-gradient(180deg,#fffcf6,#fbf3e6);border:1.5px dashed #cbb79c;text-align:left}
@@ -253,11 +253,38 @@ button{cursor:pointer;border:0;background:none;padding:0}
 .xstep .h em.xbadge{display:inline-block;white-space:nowrap;margin-top:2px}
 
 /* ---- real hands (example clips) + read aloud ---- */
-.realhand{position:absolute;right:14px;top:58px;width:min(42%,176px);aspect-ratio:1;border-radius:18px;overflow:hidden;background:#3a2e28;box-shadow:0 10px 24px -10px rgba(60,35,20,.6);border:3px solid #fff;z-index:3;pointer-events:none;transition:opacity .25s}
-.realhand.hidden{display:none}
-.realhand video{width:100%;height:100%;object-fit:cover;display:block}
-.realhand .rh-tag{position:absolute;left:0;right:0;top:0;padding:4px 6px;background:#ffd23f;color:#2f2724;font-size:9.5px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;text-align:center}
-.realhand .rh-cap{position:absolute;left:0;right:0;bottom:0;padding:14px 8px 6px;background:linear-gradient(transparent,rgba(30,20,15,.75));color:#fff;font-size:12px;font-weight:800;text-align:center}
+/* work area: 3D stage + technique clip in its own strip, never over the model */
+.work{display:flex;flex-direction:column;flex:0 0 auto;min-height:0}
+.realhand{margin:8px 12px 0;position:relative;display:flex;align-items:stretch;gap:0;background:var(--paper);border:1px solid var(--line2);border-radius:18px;box-shadow:0 1px 0 #fff inset,0 6px 16px -12px rgba(90,60,30,.35);overflow:hidden;flex:0 0 auto}
+.realhand.hidden{display:none!important}
+.realhand .rh-card{display:flex;align-items:stretch;gap:10px;flex:1;min-width:0;text-align:left;padding:0;background:none;border:0}
+.realhand .rh-vid{flex:0 0 96px;width:96px;height:96px;position:relative;background:#3a2e28}
+.realhand .rh-vid video{width:100%;height:100%;object-fit:cover;display:block}
+.realhand .rh-meta{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;padding:8px 8px 8px 0;gap:2px}
+.realhand .rh-tag{display:inline-block;align-self:flex-start;background:#ffd23f;color:#2f2724;font-size:9.5px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;border-radius:6px;padding:3px 7px}
+.realhand .rh-cap{color:var(--ink);font-size:15px;font-weight:800;line-height:1.2}
+.realhand .rh-hint{color:var(--muted);font-size:11.5px;font-weight:700;font-style:normal}
+.realhand .rh-min{position:absolute;top:6px;right:6px;width:28px;height:28px;border-radius:10px;background:var(--bg);border:1px solid var(--line);color:var(--muted);font-size:16px;line-height:1;z-index:1}
+.realhand .rh-min::before{content:"×"}
+.realhand.open .rh-vid{flex-basis:min(46vw,220px);width:min(46vw,220px);height:min(46vw,220px)}
+.realhand.min{background:transparent;border:0;box-shadow:none;margin-top:6px}
+.realhand.min .rh-vid,.realhand.min .rh-min,.realhand.min .rh-hint{display:none}
+.realhand.min .rh-card{padding:0}
+.realhand.min .rh-meta{flex-direction:row;align-items:center;gap:8px;padding:0}
+.realhand.min .rh-tag{background:var(--paper);border:1px solid var(--line2);box-shadow:0 1px 0 #fff inset}
+.realhand.min .rh-cap{font-size:13px;color:var(--muted);font-weight:700}
+@media (min-width:800px){
+  #app{max-width:880px;margin:0 auto;border-left:1px solid var(--line);border-right:1px solid var(--line)}
+  #library{max-width:520px;margin:0 auto;width:100%}
+  .work{flex-direction:row;align-items:stretch;margin:0 12px;gap:10px}
+  .work .stage{flex:1;min-width:0;margin:0;height:52vh;min-height:320px;max-height:560px}
+  .realhand{margin:0;width:240px;flex-direction:column}
+  .realhand .rh-card{flex-direction:column;gap:0}
+  .realhand .rh-vid{flex:1 1 auto;width:100%;height:auto;aspect-ratio:1;max-height:240px}
+  .realhand .rh-meta{padding:10px 12px 12px}
+  .realhand.open .rh-vid{flex-basis:auto;width:100%;height:auto;max-height:none}
+  .realhand.min{width:auto;align-self:flex-start}
+}
 .readrow{display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap}
 .readrow .btn{flex:1;margin:0}
 .readrow .auto{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800;color:var(--muted)}
@@ -276,12 +303,20 @@ button{cursor:pointer;border:0;background:none;padding:0}
       <div class="title"><div id="dName" class="name"></div><div id="dSub" class="sub"></div></div>
       <button class="icon-btn" id="btnSettings2" aria-label="Settings"></button>
     </header>
-    <div class="stage" id="stage">
-      <div id="glHost" class="gl-host"></div>
-      <canvas id="diagram" class="diagram hidden"></canvas>
-      <div class="stage-top" id="stageTop"></div>
-      <div class="stage-bottom" id="stageBottom"></div>
-      <div class="realhand hidden" id="realHand" aria-hidden="true"><video muted loop playsinline autoplay></video><span class="rh-tag"></span><b class="rh-cap"></b></div>
+    <div class="work">
+      <div class="stage" id="stage">
+        <div id="glHost" class="gl-host"></div>
+        <canvas id="diagram" class="diagram hidden"></canvas>
+        <div class="stage-top" id="stageTop"></div>
+        <div class="stage-bottom" id="stageBottom"></div>
+      </div>
+      <aside class="realhand hidden" id="realHand" aria-hidden="true">
+        <button class="rh-card" data-act="realsize" type="button" aria-label="">
+          <span class="rh-vid"><video muted loop playsinline autoplay></video></span>
+          <span class="rh-meta"><span class="rh-tag"></span><b class="rh-cap"></b><em class="rh-hint"></em></span>
+        </button>
+        <button class="rh-min" data-act="realmin" type="button" aria-label=""></button>
+      </aside>
     </div>
     <main class="panel" id="panel"></main>
     <nav class="tabs" id="tabs"></nav>
