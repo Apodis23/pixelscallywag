@@ -251,6 +251,19 @@ button{cursor:pointer;border:0;background:none;padding:0}
 .xleg i.h{background:transparent;border:3px solid;width:12px;height:12px;box-sizing:border-box}
 .xline{display:block;width:30px;height:30px;border-radius:50%;background:radial-gradient(circle,#fff 30%,transparent 31%),repeating-radial-gradient(circle,#d9e4ea 0 2px,#b8c9d2 2px 4px)}
 .xstep .h em.xbadge{display:inline-block;white-space:nowrap;margin-top:2px}
+
+/* ---- real hands (example clips) + read aloud ---- */
+.realhand{position:absolute;right:14px;top:58px;width:min(42%,176px);aspect-ratio:1;border-radius:18px;overflow:hidden;background:#3a2e28;box-shadow:0 10px 24px -10px rgba(60,35,20,.6);border:3px solid #fff;z-index:3;pointer-events:none;transition:opacity .25s}
+.realhand.hidden{display:none}
+.realhand video{width:100%;height:100%;object-fit:cover;display:block}
+.realhand .rh-tag{position:absolute;left:0;right:0;top:0;padding:4px 6px;background:#ffd23f;color:#2f2724;font-size:9.5px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;text-align:center}
+.realhand .rh-cap{position:absolute;left:0;right:0;bottom:0;padding:14px 8px 6px;background:linear-gradient(transparent,rgba(30,20,15,.75));color:#fff;font-size:12px;font-weight:800;text-align:center}
+.readrow{display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap}
+.readrow .btn{flex:1;margin:0}
+.readrow .auto{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800;color:var(--muted)}
+.btn.reading{background:var(--clay);color:#fff}
+.xlines li.speaking,.instr.speaking{background:#fff4c9;border-radius:8px;box-shadow:0 0 0 4px #fff4c9}
+.diagram{z-index:1}
 </style>
 </head>
 <body>
@@ -268,6 +281,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
       <canvas id="diagram" class="diagram hidden"></canvas>
       <div class="stage-top" id="stageTop"></div>
       <div class="stage-bottom" id="stageBottom"></div>
+      <div class="realhand hidden" id="realHand" aria-hidden="true"><video muted loop playsinline autoplay></video><span class="rh-tag"></span><b class="rh-cap"></b></div>
     </div>
     <main class="panel" id="panel"></main>
     <nav class="tabs" id="tabs"></nav>
