@@ -139,7 +139,15 @@
   "Rechter Faden, rot: 4 neue Perlen aufnehmen. 4 Tannengrün.": "de/7611fa02253d.mp3",
   "Rechter Faden, rot: 3 neue Perlen aufnehmen. 3 Tannengrün.": "de/c62ec64f4e95.mp3",
   "Rechter Faden, rot: 2 neue Perlen aufnehmen. 2 Tannengrün.": "de/bb5ec27d2f7e.mp3",
-  "Rechter Faden, rot: 1 neue Perle aufnehmen. 1 Tannengrün.": "de/1fd710a49f3c.mp3"
+  "Rechter Faden, rot: 1 neue Perle aufnehmen. 1 Tannengrün.": "de/1fd710a49f3c.mp3",
+  "So geht Über Kreuz": "de/4db532c0b10c.mp3",
+  "Beide Enden gehen von entgegengesetzten Seiten durch dieselbe Perle und kreuzen sich darin.": "de/4fa7ac643614.mp3",
+  "Zieh beide Enden fest. Die Perle sitzt dort, wo sich die Fäden kreuzen.": "de/55a883dce175.mp3",
+  "So geht der Schlaufenknoten": "de/0a7c5e44ef9d.mp3",
+  "Der rote Faden geht noch einmal durch die letzte Perle zurück und bildet eine Schlaufe. Der blaue Faden geht durch diese Schlaufe. Beim Anziehen rutscht der Knoten in die Perle.": "de/96860dd4c383.mp3",
+  "Zieh fest. Der kleine Knoten rutscht in die Perle und hält die Runde.": "de/cca327004ce1.mp3",
+  "So geht Durchfädeln": "de/078c059e8847.mp3",
+  "Du schiebst den Faden durch eine Perle, die schon in der Arbeit sitzt. Du nimmst keine neue Perle auf.": "de/43b933981e38.mp3"
  },
  "en": {
   "Preparation. Cut 140 centimetres of nylon line, 0.6 millimetres thick. Lay out 120 beads of 8 millimetres. There is no starting knot.": "en/1063267dce3e.mp3",
@@ -275,6 +283,14 @@
   "Right line, red: pick up 4 new beads. 4 Fir green.": "en/b3d3b4d54d80.mp3",
   "Right line, red: pick up 3 new beads. 3 Fir green.": "en/1064711fc433.mp3",
   "Right line, red: pick up 2 new beads. 2 Fir green.": "en/6932e8c4bedc.mp3",
-  "Right line, red: pick up 1 new bead. 1 Fir green.": "en/b083458c81ea.mp3"
+  "Right line, red: pick up 1 new bead. 1 Fir green.": "en/b083458c81ea.mp3",
+  "How to cross": "en/35f5caf5d90d.mp3",
+  "Both ends go through the same bead from opposite sides and cross inside it.": "en/63f3f4b3d7b5.mp3",
+  "Pull both ends tight. The bead sits where the lines cross.": "en/c59ebd4c8216.mp3",
+  "How the loop knot works": "en/67da0afa133b.mp3",
+  "The red line goes back through the last bead once more and forms a loop. The blue line goes through that loop. When you pull, the knot slips into the bead.": "en/fdd827149e0d.mp3",
+  "Pull tight. The small knot slips into the bead and holds the round.": "en/15cea3d70095.mp3",
+  "How to go through a bead": "en/bb3167e4a175.mp3",
+  "You slide the line through a bead that is already in the work. You do not pick up a new bead.": "en/9c26d5786f11.mp3"
  }
 }
