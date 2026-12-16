@@ -1,0 +1,29 @@
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#1a1030;color:#f4ecff;font-family:system-ui,sans-serif;font-size:16px}
+#splash{position:fixed;inset:0;width:100%;height:100%;z-index:50;background:#1a1030;transition:opacity .4s}
+#app{max-width:640px;margin:0 auto;padding:14px 14px 40px}
+h1{font-size:26px;margin:6px 0 2px;color:#ffd23a}
+h2{font-size:20px;margin:8px 0}
+.sub{color:#b9a8d8;font-size:14px;margin-bottom:12px}
+.card{background:#2a1c48;border-radius:14px;padding:14px;margin:10px 0}
+button{font:inherit;border:0;border-radius:12px;padding:12px 14px;background:#3a8aff;color:#fff;margin:4px 4px 4px 0;cursor:pointer}
+button.sec{background:#3c2d60}button.ok{background:#2fae6a}button.warn{background:#e8343c}button:disabled{opacity:.4}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.grow{flex:1}
+input,select{font:inherit;border:0;border-radius:10px;padding:11px 12px;background:#120a24;color:#fff;width:100%;margin:6px 0}
+input[type=range]{padding:0;background:transparent}
+label.lbl{display:block;color:#b9a8d8;font-size:13px;margin-top:8px}
+.note{font-size:13px;color:#b9a8d8;line-height:1.4}
+.legal{font-size:12px;color:#9a89b8;line-height:1.45}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:6px 4px;border-bottom:1px solid #3c2d60;vertical-align:top}
+th{color:#ffd23a;font-weight:600}
+.badge{display:inline-block;border-radius:8px;padding:2px 8px;font-size:12px}
+.badge.print{background:#2fae6a;color:#062} .badge.buy{background:#e8343c;color:#fff}
+.progress{height:8px;background:#120a24;border-radius:8px;overflow:hidden;margin:8px 0}
+.progress>i{display:block;height:100%;background:#3a8aff;width:0}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#000c;padding:10px 16px;border-radius:12px;opacity:0;transition:.3s;pointer-events:none;max-width:90%}
+#toast.on{opacity:1}
+.langbtn{width:100%;font-size:18px;padding:16px}
+.filepick{display:block;padding:16px;border:2px dashed #5a4a80;border-radius:12px;text-align:center;color:#b9a8d8}
+.hide{display:none}
+.list{max-height:50vh;overflow:auto}

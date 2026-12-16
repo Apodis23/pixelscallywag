@@ -1,0 +1,739 @@
+<!DOCTYPE html><html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Stempelfix</title>
+<meta name="description" content="Stempelfix – Arbeitszeiterfassung (Luxemburg/Deutschland). Alle Daten bleiben auf dem Gerät.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Stempelfix">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="format-detection" content="telephone=no">
+<meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1218" media="(prefers-color-scheme: dark)">
+<script>window.SF_PWA=1;if('serviceWorker' in navigator&&location.protocol!=='file:')addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});</script>
+<style>
+:root{--bg:#f4f6fa;--card:#fff;--fg:#141821;--mut:#69707d;--line:#e3e7ee;--acc:#2f5bea;--acc2:#e8eefe;--ok:#11a36a;--okbg:#e3f6ee;--bad:#e0424b;--badbg:#fdeaeb;--brk:#d98a04;--brkbg:#fdf3df;--sh:0 1px 2px rgba(16,24,40,.06),0 2px 10px rgba(16,24,40,.05);color-scheme:light}
+:root[data-theme=dark]{--bg:#0f1218;--card:#181c24;--fg:#eceff4;--mut:#99a1ae;--line:#283040;--acc:#7c9bff;--acc2:#1d2640;--ok:#35c98c;--okbg:#14301f;--bad:#ff6b73;--badbg:#3a1a1d;--brk:#f2b64b;--brkbg:#3a2c12;--sh:none;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{padding:env(safe-area-inset-top) 0 calc(70px + env(safe-area-inset-bottom))}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.top{position:sticky;top:0;z-index:5;background:var(--bg);padding:14px 18px 8px;display:flex;align-items:center;gap:10px}
+.top h1{font-size:21px;margin:0;font-weight:750;letter-spacing:-.3px;flex:1}
+.top .sub{color:var(--mut);font-size:13px}
+.wrap{padding:0 14px 18px;max-width:720px;margin:0 auto}
+.card{background:var(--card);border-radius:18px;padding:14px 16px;box-shadow:var(--sh);border:1px solid var(--line);margin:10px 0}
+.card h3{margin:0 0 8px;font-size:13px;font-weight:650;color:var(--mut);text-transform:uppercase;letter-spacing:.6px}
+.row{display:flex;align-items:center;gap:10px}.sp{flex:1}.mut{color:var(--mut)}.sm{font-size:13px}.b{font-weight:700}
+.big{font-size:26px;font-weight:750;letter-spacing:-.5px;font-variant-numeric:tabular-nums}
+.num{font-variant-numeric:tabular-nums}
+.pos{color:var(--ok)}.neg{color:var(--bad)}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 12px;box-shadow:var(--sh)}
+.kpi .l{font-size:12px;color:var(--mut)}.kpi .v{font-size:19px;font-weight:720;font-variant-numeric:tabular-nums;margin-top:2px}
+.clock{display:flex;flex-direction:column;align-items:center;padding:12px 0 4px}
+#cbtn{width:min(62vw,236px);aspect-ratio:1;border-radius:50%;border:none;color:#fff;background:linear-gradient(160deg,#20c07f,#0e9a62);box-shadow:0 10px 30px rgba(17,163,106,.35),inset 0 -6px 0 rgba(0,0,0,.12);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;transition:transform .1s}
+#cbtn:active{transform:scale(.97)}
+#cbtn.on{background:linear-gradient(160deg,#ff6a6f,#d8343e);box-shadow:0 10px 30px rgba(224,66,75,.35),inset 0 -6px 0 rgba(0,0,0,.12)}
+#cbtn.pause{background:linear-gradient(160deg,#ffbe4a,#d98a04);box-shadow:0 10px 30px rgba(217,138,4,.35),inset 0 -6px 0 rgba(0,0,0,.12)}
+#cbtn svg{width:34px;height:34px}
+#cbtn .t{font-size:clamp(30px,10vw,42px);font-weight:760;font-variant-numeric:tabular-nums;letter-spacing:-1px}
+#cbtn .l{font-size:15px;font-weight:650;opacity:.95}
+.since{margin-top:10px;color:var(--mut);font-size:14px;text-align:center}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:10px 14px;font-weight:600}
+.btn.p{background:var(--acc);border-color:var(--acc);color:#fff}.btn.w{background:var(--brkbg);border-color:transparent;color:var(--brk)}
+.btn.d{color:var(--bad)}.btn.s{padding:7px 11px;font-size:13px;border-radius:10px}.btn:disabled{opacity:.45}
+.btn.full{width:100%}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600}
+.chip.on{background:var(--acc2);border-color:var(--acc);color:var(--acc)}
+.bar{height:8px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;background:var(--acc);border-radius:9px}
+.bar i.ov{background:var(--ok)}
+.ent{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.ent:first-child{border-top:none}
+.ent .tm{font-weight:650;font-variant-numeric:tabular-nums}.ent .pj{font-size:12px;color:var(--mut)}
+.tag{display:inline-block;font-size:11px;font-weight:700;padding:2px 7px;border-radius:7px;background:var(--acc2);color:var(--acc);vertical-align:1px}
+.tag.h{background:var(--okbg);color:var(--ok)}.tag.v{background:var(--brkbg);color:var(--brk)}.tag.s{background:var(--badbg);color:var(--bad)}
+.seg{display:flex;background:var(--line);border-radius:12px;padding:3px;gap:3px}
+.seg button{flex:1;border:none;background:none;border-radius:9px;padding:7px 4px;font-weight:650;font-size:14px;color:var(--mut)}
+.seg button.on{background:var(--card);color:var(--fg);box-shadow:var(--sh)}
+.nav{display:flex;align-items:center;gap:6px;margin:10px 0}.nav .lbl{flex:1;text-align:center;font-weight:700}
+.ib{width:38px;height:38px;border-radius:12px;border:1px solid var(--line);background:var(--card);display:grid;place-items:center}
+.ib svg{width:20px;height:20px}
+.wk{display:grid;grid-template-columns:62px 1fr 64px 60px;gap:8px;align-items:center;padding:9px 0;border-top:1px solid var(--line);cursor:pointer}
+.wk:first-child{border-top:none}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal .h{font-size:11px;color:var(--mut);text-align:center;font-weight:650}
+.cal .c{min-height:52px;border-radius:10px;background:var(--bg);padding:4px;font-size:11px;display:flex;flex-direction:column;gap:2px;cursor:pointer;border:1px solid transparent}
+.cal .c.td{border-color:var(--acc)}.cal .c.x{visibility:hidden}.cal .c .d{font-weight:700;font-size:12px}
+.cal .c.hol{background:var(--okbg)}.cal .c.vac{background:var(--brkbg)}.cal .c.sick{background:var(--badbg)}
+.cal .c .n{font-variant-numeric:tabular-nums;font-weight:650}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:8;background:var(--card);border-top:1px solid var(--line);display:flex;padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+.tabs button{flex:1;border:none;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11.5px;font-weight:650;color:var(--mut);padding:4px 0}
+.tabs button svg{width:24px;height:24px}.tabs button.on{color:var(--acc)}
+.fld{display:flex;flex-direction:column;gap:4px;margin:10px 0}.fld label{font-size:13px;color:var(--mut);font-weight:600}
+input[type=text],input[type=number],input[type=date],input[type=time],select,textarea{width:100%;border:1px solid var(--line);background:var(--bg);border-radius:11px;padding:10px 11px;min-height:42px}
+textarea{min-height:64px;resize:vertical}
+.set{display:flex;align-items:center;gap:10px;padding:11px 0;border-top:1px solid var(--line)}.set:first-of-type{border-top:none}
+.set .k{flex:1}.set .k small{display:block;color:var(--mut);font-size:12px}
+.set input[type=number],.set input.s,.set input[type=date]{width:116px}
+.sw{appearance:none;width:46px;height:28px;border-radius:99px;background:var(--line);position:relative;transition:.2s;flex:none;border:none;min-height:0;padding:0}
+.sw:checked{background:var(--acc)}.sw::after{content:"";position:absolute;width:22px;height:22px;border-radius:50%;background:#fff;top:3px;left:3px;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.3)}.sw:checked::after{left:21px}
+.days7{display:flex;gap:4px}.days7 button{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:700;font-size:12px}
+.days7 button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.pd{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.pd input{padding:8px 2px;text-align:center;min-height:38px;font-size:13px}
+.pd span{font-size:11px;color:var(--mut);text-align:center}
+#modal{position:fixed;inset:0;z-index:20;background:rgba(10,14,22,.45);display:none;align-items:flex-end;justify-content:center}
+#modal.open{display:flex}
+#modal .sheet{background:var(--card);width:100%;max-width:640px;max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:16px 18px calc(18px + env(safe-area-inset-bottom))}
+#modal h2{margin:2px 0 6px;font-size:19px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.two .fld{margin:6px 0}
+.brow{display:grid;grid-template-columns:1fr 1fr 40px;gap:8px;align-items:center;margin:6px 0}
+.err{color:var(--bad);font-size:13px;font-weight:600;min-height:18px}
+#toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#1d2330;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;z-index:30;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;text-align:center}
+#toast.on{opacity:1}
+.empty{color:var(--mut);text-align:center;padding:18px 0;font-size:14px}
+.fab{position:fixed;right:18px;bottom:calc(84px + env(safe-area-inset-bottom));width:56px;height:56px;border-radius:18px;border:none;background:var(--acc);color:#fff;box-shadow:0 6px 18px rgba(47,91,234,.4);display:grid;place-items:center;z-index:7}
+.fab svg{width:26px;height:26px}
+.note{font-size:12px;color:var(--mut);margin-top:6px}
+#splash{position:fixed;inset:0;z-index:50;background:#14121c;display:grid;place-items:center;transition:opacity .35s}
+#splash canvas{width:min(60vw,300px);image-rendering:pixelated}
+#splash .t1{font:800 26px system-ui;letter-spacing:4px;color:#ffcc33;margin-top:6px;text-align:center}
+#splash .t2{color:#cfc8e8;text-align:center;font:600 13px system-ui;letter-spacing:3px;margin-top:10px;text-transform:uppercase}
+.wbox{background:var(--brkbg);border:1px solid color-mix(in srgb,var(--brk) 45%,transparent);border-radius:16px;padding:10px 13px;margin:0 0 12px;font-size:13px;line-height:1.45}
+.wbox b{color:var(--brk)}.warnc{color:var(--brk)}
+.kv{display:flex;flex-direction:column;align-items:flex-end;min-width:62px}.kv span{font-size:12px;color:var(--mut)}.kv b{font-size:17px}
+.wdot{display:inline-grid;place-items:center;width:15px;height:15px;border-radius:50%;background:var(--brk);color:#fff;font-size:10px;font-weight:800;vertical-align:1px}
+.cal .c{position:relative}.cal .c.w::after{content:'';position:absolute;top:5px;right:5px;width:6px;height:6px;border-radius:50%;background:var(--brk)}
+@supports (-webkit-touch-callout:none){input,select,textarea{font-size:16px!important}}
+</style></head><body>
+<div id="splash"><div><canvas id="sc" width="96" height="40"></canvas><div class="t1">PIXEL SCALLYWAG</div><div class="t2" id="spt">presents</div></div></div>
+<div id="app"></div>
+<button class="fab" id="fab" style="display:none" aria-label="+"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+<nav class="tabs" id="tabs"></nav>
+<div id="modal"><div class="sheet" id="sheet"></div></div>
+<div id="toast"></div>
+<input type="file" id="file" accept="application/json,.json,text/plain" style="display:none">
+<script>"use strict";
+// ===== Stempelfix core: dates, holidays, time math, CSV, PDF (pure, testable) =====
+const MIN=60000,HOUR=3600000;
+const pad=n=>String(n).padStart(2,'0');
+function dkey(d){d=new Date(d);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}
+function kdate(k){const [y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d);}
+function addDays(k,n){const d=kdate(k);d.setDate(d.getDate()+n);return dkey(d);}
+function dow(k){return kdate(k).getDay();}            // 0=Sun..6=Sat
+function dayStart(k){return kdate(k).getTime();}
+function dayEnd(k){return kdate(addDays(k,1)).getTime();} // DST-safe
+function weekStart(k){const w=(dow(k)+6)%7;return addDays(k,-w);} // Monday
+function monthStart(k){return k.slice(0,8)+'01';}
+function monthEnd(k){const d=kdate(k);return dkey(new Date(d.getFullYear(),d.getMonth()+1,0));}
+function daysBetween(a,b){let n=0,k=a;while(k<=b){n++;k=addDays(k,1);}return n;}
+function* eachDay(a,b){let k=a;while(k<=b){yield k;k=addDays(k,1);}}
+
+// ---- Easter (anonymous Gregorian algorithm) ----
+function easter(y){const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),
+ h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),
+ mo=Math.floor((h+l-7*m+114)/31),da=((h+l-7*m+114)%31)+1;return new Date(y,mo-1,da);}
+const HN={ny:['Neujahr','New Year’s Day'],epi:['Heilige Drei Könige','Epiphany'],wom:['Internationaler Frauentag','International Women’s Day'],
+ gf:['Karfreitag','Good Friday'],es:['Ostersonntag','Easter Sunday'],em:['Ostermontag','Easter Monday'],may:['Tag der Arbeit','Labour Day'],
+ eur:['Europatag','Europe Day'],asc:['Christi Himmelfahrt','Ascension Day'],ws:['Pfingstsonntag','Whit Sunday'],wm:['Pfingstmontag','Whit Monday'],
+ cc:['Fronleichnam','Corpus Christi'],lu:['Nationalfeiertag','National Day'],ass:['Mariä Himmelfahrt','Assumption Day'],
+ kid:['Weltkindertag','World Children’s Day'],unity:['Tag der Deutschen Einheit','German Unity Day'],ref:['Reformationstag','Reformation Day'],
+ all:['Allerheiligen','All Saints’ Day'],bbt:['Buß- und Bettag','Day of Repentance and Prayer'],x1:['1. Weihnachtstag','Christmas Day'],
+ x2:['2. Weihnachtstag','Boxing Day'],x2l:['Stephanstag','St Stephen’s Day'],lib:['Tag der Befreiung','Liberation Day']};
+const REGIONS=[['LU','Luxemburg (gesetzliche Feiertage)','Luxembourg (legal public holidays)'],['DE','Deutschland (nur bundesweite)','Germany (nationwide only)'],
+ ['DE-BW','Baden-Württemberg','Baden-Württemberg'],['DE-BY','Bayern','Bavaria'],['DE-BYA','Bayern + Mariä Himmelfahrt (kath. Gemeinden)','Bavaria + Assumption (Catholic municipalities)'],
+ ['DE-BE','Berlin','Berlin'],['DE-BB','Brandenburg','Brandenburg'],['DE-HB','Bremen','Bremen'],['DE-HH','Hamburg','Hamburg'],['DE-HE','Hessen','Hesse'],
+ ['DE-MV','Mecklenburg-Vorpommern','Mecklenburg-Western Pomerania'],['DE-NI','Niedersachsen','Lower Saxony'],['DE-NW','Nordrhein-Westfalen','North Rhine-Westphalia'],
+ ['DE-RP','Rheinland-Pfalz','Rhineland-Palatinate'],['DE-SL','Saarland','Saarland'],['DE-SN','Sachsen','Saxony'],['DE-ST','Sachsen-Anhalt','Saxony-Anhalt'],
+ ['DE-SH','Schleswig-Holstein','Schleswig-Holstein'],['DE-TH','Thüringen','Thuringia'],['none','Keine Feiertage','No public holidays']];
+const _hc={};
+function holidays(y,r){const ck=y+r;if(_hc[ck])return _hc[ck];const H={};_hc[ck]=H;if(!r||r==='none')return H;
+ const E=easter(y),ek=n=>{const d=new Date(E);d.setDate(d.getDate()+n);return dkey(d);},fx=(m,d)=>y+'-'+pad(m)+'-'+pad(d),add=(k,c)=>{H[k]=c;};
+ if(r==='LU'){add(fx(1,1),'ny');add(ek(1),'em');add(fx(5,1),'may');if(y>=2019)add(fx(5,9),'eur');add(ek(39),'asc');add(ek(50),'wm');
+  add(fx(6,23),'lu');add(fx(8,15),'ass');add(fx(11,1),'all');add(fx(12,25),'x1');add(fx(12,26),'x2l');return H;}
+ const s=r.slice(3),is=(...a)=>a.includes(s);
+ add(fx(1,1),'ny');add(ek(-2),'gf');add(ek(1),'em');add(fx(5,1),'may');add(ek(39),'asc');add(ek(50),'wm');add(fx(10,3),'unity');add(fx(12,25),'x1');add(fx(12,26),'x2');
+ if(is('BW','BY','BYA','ST'))add(fx(1,6),'epi');
+ if((s==='BE'&&y>=2019)||(s==='MV'&&y>=2023))add(fx(3,8),'wom');
+ if(s==='BE'&&(y===2020||y===2025))add(fx(5,8),'lib');
+ if(s==='BB'){add(ek(0),'es');add(ek(49),'ws');}
+ if(is('BW','BY','BYA','HE','NW','RP','SL'))add(ek(60),'cc');
+ if(is('SL','BYA'))add(fx(8,15),'ass');
+ if(s==='TH'&&y>=2019)add(fx(9,20),'kid');
+ if(is('BB','MV','SN','ST','TH')||(is('HB','HH','NI','SH')&&y>=2018)||y===2017)add(fx(10,31),'ref');
+ if(is('BW','BY','BYA','NW','RP','SL'))add(fx(11,1),'all');
+ if(s==='SN'){const d=new Date(y,10,22);d.setDate(22-((d.getDay()-3+7)%7));add(dkey(d),'bbt');}
+ return H;}
+function holidayOn(k,r){const c=holidays(+k.slice(0,4),r)[k];return c||null;}
+
+// ---- targets ----
+// st.days[k] = 'vac'|'vac2'|'sick'|'hol'|'flex'|'off'  (missing = normal work day)
+const DAYTYPES=['work','vac','vac2','sick','hol','comp','flex','off'];
+function baseTarget(st,k){const w=dow(k),pd=st.perDay[w];if(pd!==null&&pd!==undefined&&pd!=='')return +pd;
+ const n=st.workdays.filter(Boolean).length;return st.workdays[w]&&n?Math.round(st.weekMin/n):0;}
+function targetOf(st,k){const ty=st.days[k];if(ty==='vac'||ty==='sick'||ty==='hol'||ty==='off'||ty==='comp')return 0;
+ if(holidayOn(k,st.region)&&ty!=='flex')return 0;const b=baseTarget(st,k);return ty==='vac2'?Math.round(b/2):b;}
+
+// ---- statutory/auto break rule ----
+// 'lu' = Code du travail L.211-16: >6 h work requires a rest break; duration is not fixed by law (adapted to the activity / CCT / contract)
+//        -> optional automatic minimum (st.luBrk min, 0 = warning only)
+function breakTiers(st){if(st.breakRule==='lu')return(+st.luBrk>0)?[[360,+st.luBrk]]:[];if(st.breakRule==='de')return[[360,30],[540,45]];if(st.breakRule==='custom')return[[+st.brkT||360,+st.brkM||30]];return[];}
+// w = work minutes (excl. recorded breaks), B = recorded breaks + gaps; returns minutes to deduct additionally
+function autoDeduct(w,B,tiers){if(!tiers.length||w<=0)return 0;const need=x=>{let m=0;for(const[t,mm]of tiers)if(x>t)m=Math.max(m,mm);return m;};
+ const ok=d=>need(w-d)<=B+d+1e-9;if(ok(0))return 0;const c=[];for(const[t,m]of tiers){c.push(Math.max(0,m-B));c.push(Math.max(0,w-t));}
+ c.sort((a,b)=>a-b);for(const d of c)if(d>=0&&d<=w&&ok(d))return d;return 0;}
+
+// ---- build per-day index from entries ----
+// entry: {id,s,e|null,br:[{s,e|null}],p,n}
+function overlap(a1,a2,b1,b2){return Math.max(0,Math.min(a2,b2)-Math.max(a1,b1));}
+function buildIndex(st,now){const D={};const get=k=>D[k]||(D[k]={gross:0,brk:0,spans:[],ents:[]});
+ for(const e of st.entries){const E=e.e==null?now:e.e;if(E<=e.s)continue;const brs=(e.br||[]).map(b=>[b.s,b.e==null?now:b.e]);
+  if(st.night==='split'){let k=dkey(e.s);while(dayStart(k)<E){const a=Math.max(e.s,dayStart(k)),b=Math.min(E,dayEnd(k));
+    if(b>a){const g=get(k);g.gross+=(b-a)/MIN;g.brk+=brs.reduce((s,[x,y])=>s+overlap(a,b,x,y),0)/MIN;g.spans.push([a,b]);if(!g.ents.includes(e))g.ents.push(e);}k=addDays(k,1);}}
+  else{const g=get(dkey(e.s));g.gross+=(E-e.s)/MIN;g.brk+=brs.reduce((s,[x,y])=>s+overlap(e.s,E,x,y),0)/MIN;g.spans.push([e.s,E]);g.ents.push(e);}}
+ const tiers=breakTiers(st);
+ for(const k in D){const g=D[k];g.spans.sort((a,b)=>a[0]-b[0]);let gap=0;for(let i=1;i<g.spans.length;i++)gap+=Math.max(0,g.spans[i][0]-g.spans[i-1][1])/MIN;
+  g.gap=gap;const w=g.gross-g.brk;g.auto=autoDeduct(w,g.brk+gap,tiers);g.net=Math.max(0,w-g.auto);g.ents.sort((a,b)=>a.s-b.s);}
+ return D;}
+// ctx={from,to}: only days inside [from,to] count towards differences (no deficit before tracking start or in the future)
+function dayInfo(st,D,k,ctx){const g=D[k];const t=targetOf(st,k);const net=g?Math.round(g.net):0;const cnt=!ctx||(k>=ctx.from&&k<=ctx.to);
+ return {k,net,target:t,diff:cnt?net-t:0,counted:cnt,brk:g?Math.round(g.brk):0,auto:g?Math.round(g.auto):0,gap:g?Math.round(g.gap):0,ents:g?g.ents:[],type:st.days[k]||'work',hol:holidayOn(k,st.region)};}
+function sumRange(st,D,a,b,ctx){let net=0,target=0,vac=0,sick=0,brk=0,auto=0,dsum=0;
+ for(const k of eachDay(a,b)){const i=dayInfo(st,D,k,ctx);net+=i.net;target+=i.target;dsum+=i.diff;brk+=i.brk;auto+=i.auto;
+  const bt=baseTarget(st,k)>0&&!i.hol;if(i.type==='vac'&&bt)vac+=1;if(i.type==='vac2'&&bt)vac+=.5;if(i.type==='sick'&&bt)sick+=1;}
+ return {net,target,diff:dsum,vac,sick,brk,auto};}
+function firstDay(st,today){if(st.trackFrom)return st.trackFrom;let m=null;for(const e of st.entries){const k=dkey(e.s);if(!m||k<m)m=k;}
+ for(const k in st.days)if(!m||k<m)m=k;return m&&m<today?m:today;}
+// Gleitzeit balance: opening balance + sum(diff) from first day up to and including 'upto'
+function balance(st,D,upto,today){const f=firstDay(st,today);let b=+st.startBal||0;if(f<=upto)b+=sumRange(st,D,f,upto).diff;return b;}
+// project minutes (entry-level net; auto-break deductions distributed proportionally per day)
+function projectTotals(st,D,a,b,now){now=now||Date.now();const P={};for(const k of eachDay(a,b)){const g=D[k];if(!g)continue;const w=g.gross-g.brk;const f=w>0?g.net/w:0;
+  for(const e of g.ents){const E=e.e==null?now:e.e;let s=e.s,en=E;if(st.night==='split'){s=Math.max(s,dayStart(k));en=Math.min(en,dayEnd(k));}
+   const br=(e.br||[]).reduce((t,x)=>t+overlap(s,en,x.s,x.e==null?now:x.e),0);const m=((en-s)-br)/MIN*f;const p=e.p||'';P[p]=(P[p]||0)+m;}}
+ for(const p in P)P[p]=Math.round(P[p]);return P;}
+
+// ---- labour-law profiles ----
+// LU (default): Code du travail – normal 8 h/day & 40 h/week, max 10 h/day & 48 h/week (L.211-5/-12), break >6 h (L.211-16),
+//   11 h daily rest (L.211-16), 26 days leave (L.233-4), overtime compensated 1:30 h rest per hour or +40 % pay (L.211-27).
+// DE (optional): ArbZG – max 10 h/day, 48 h/week (6 × 8 h), breaks §4, 11 h rest §5, BUrlG 20 days (5-day week).
+const LAW={lu:{region:'LU',breakRule:'lu',vacYear:26},de:{region:'DE',breakRule:'de',vacYear:20}};
+// legal holiday on a Sunday (or, rule 'all', on a day the employee would not work anyway) -> compensatory day off within 3 months (L.232-3/-6)
+function addMonths(k,n){const d=kdate(k);const t=new Date(d.getFullYear(),d.getMonth()+n,d.getDate());if(t.getDate()!==d.getDate())t.setDate(0);return dkey(t);}
+function compDays(st,y){const out=[];if(st.region!=='LU'||st.compRule==='off')return out;const H=holidays(y,'LU');
+ for(const k of Object.keys(H).sort()){const w=dow(k);if(w===0||(st.compRule!=='sun'&&!st.workdays[w]))out.push({k,c:H[k],until:addMonths(k,3),sun:w===0});}return out;}
+function compTaken(st,y){let n=0;for(const k in st.days)if(k.slice(0,4)===String(y)&&st.days[k]==='comp')n++;return n;}
+// rest before day k: gap between the last entry attributed to an earlier day and the first entry of day k
+function restBefore(st,D,k,now){const g=D[k];if(!g||!g.ents.length)return null;const s0=g.ents[0].s;let E=null;
+ for(const e of st.entries){const en=e.e==null?now:e.e;if(e.s<s0&&en<=s0&&(E===null||en>E))E=en;}
+ return E===null?null:Math.round((s0-E)/MIN);}
+// warnings for one day: day (>max/day), brk (LU: >6 h without any break), rest (<11 h rest)
+function dayWarn(st,D,k,now){const g=D[k];if(!g)return[];const w=[];const work=g.gross-g.brk;
+ if(g.net>(+st.maxDay||600)+0.5)w.push('day');
+ if(st.breakRule==='lu'&&work>360&&g.brk+g.gap+g.auto<1)w.push('brk');
+ const r=restBefore(st,D,k,now);if(r!==null&&r<660)w.push('rest');return w;}
+function weekWarn(st,D,ws){let n=0;for(const k of eachDay(ws,addDays(ws,6)))n+=D[k]?D[k].net:0;return n>(+st.maxWeek||2880)+0.5;}
+// overtime (LU definition): time beyond the normal daily duration (dayNorm, 8 h) plus, per week, time beyond the weekly target
+// that is not already counted as daily overtime. Weekly part is booked on the week's Sunday (only weeks ending in [a,b]).
+function overtime(st,D,a,b,ctx){const N=+st.dayNorm||480,WN=+st.weekMin||2400;let day=0,week=0;
+ const dx=k=>{const i=dayInfo(st,D,k,ctx);return i.counted?[i.net,Math.max(0,i.net-N)]:[0,0];};
+ for(const k of eachDay(a,b))day+=dx(k)[1];
+ for(let ws=weekStart(a);ws<=b;ws=addDays(ws,7)){const we=addDays(ws,6);if(we<a||we>b)continue;let net=0,ex=0;for(const k of eachDay(ws,we)){const[n,x]=dx(k);net+=n;ex+=x;}week+=Math.max(0,net-ex-WN);}
+ return {day:Math.round(day),week:Math.round(week),total:Math.round(day+week)};}
+function warnCount(st,D,a,b,now){const c={day:0,brk:0,rest:0,week:0};for(const k of eachDay(a,b))for(const x of dayWarn(st,D,k,now))c[x]++;
+ for(let ws=weekStart(a);ws<=b;ws=addDays(ws,7)){const we=addDays(ws,6);if(we>=a&&we<=b&&weekWarn(st,D,ws))c.week++;}return c;}
+
+// ---- formatting ----
+function fmtDur(m,signed){const neg=m<0;m=Math.abs(Math.round(m));const s=Math.floor(m/60)+':'+pad(m%60);return signed?(neg?'−':'+')+s:(neg?'−':'')+s;}
+function fmtHM(t){const d=new Date(t);return pad(d.getHours())+':'+pad(d.getMinutes());}
+function parseDur(s){s=String(s).trim().replace('−','-');const neg=s.startsWith('-');s=s.replace(/^[+-]/,'');let m;
+ if(s.includes(':')){const[a,b]=s.split(':');m=(+a||0)*60+(+b||0);}else m=Math.round(parseFloat(s.replace(',','.'))*60)||0;return neg?-m:m;}
+
+// ---- CSV ----
+function csvExport(st,D,a,b,L,lang,ctx){const de=lang==='de',sep=de?';':',',dec=x=>{const v=(x/60).toFixed(2);return de?v.replace('.',','):v;};
+ const q=v=>{v=String(v??'');return /[;,"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;};
+ const H=L.csvHead;const rows=[H];
+ for(const k of eachDay(a,b)){const i=dayInfo(st,D,k,ctx);if(!i.ents.length&&!i.target&&i.type==='work'&&!i.hol)continue;
+  const times=i.ents.map(e=>fmtHM(e.s)+'-'+(e.e==null?'…':fmtHM(e.e))+(e.e!=null&&dkey(e.e)!==dkey(e.s)?' (+1)':'')).join(' | ');
+  const projs=[...new Set(i.ents.map(e=>e.p).filter(Boolean))].join(' | '),notes=i.ents.map(e=>e.n).filter(Boolean).join(' | ');
+  const ty=i.type!=='work'?L.types[i.type]:(i.hol?L.hol(i.hol):'');
+  rows.push([k,L.wd(k),ty,times,i.brk,i.auto,fmtDur(i.net),dec(i.net),fmtDur(i.target),dec(i.target),i.counted?fmtDur(i.diff,true).replace('−','-'):'',i.counted?dec(i.diff):'',projs,notes,dayWarn(st,D,k,ctx&&ctx.now||Date.now()).map(x=>L.wShort[x]).join(' | ')]);}
+ const S=sumRange(st,D,a,b,ctx),O=overtime(st,D,a,b,ctx);rows.push([L.total,'','','',S.brk,S.auto,fmtDur(S.net),dec(S.net),fmtDur(S.target),dec(S.target),fmtDur(S.diff,true).replace('−','-'),dec(S.diff),'','',''],[L.k.ot,'','','','','',fmtDur(O.total),dec(O.total),'','','','','','','']);
+ return '\ufeff'+rows.map(r=>r.map(q).join(sep)).join('\r\n')+'\r\n';}
+
+// ---- minimal PDF writer (Helvetica, WinAnsi) ----
+const WA={'€':128,'‚':130,'„':132,'…':133,'–':150,'—':151,'‘':145,'’':146,'“':147,'”':148,'•':149,'−':45};
+function pdfStr(s){let o='';for(const ch of String(s)){let c=ch.codePointAt(0);if(WA[ch])c=WA[ch];else if(c>255)c=63;const x=String.fromCharCode(c);o+=(x==='('||x===')'||x==='\\')?'\\'+x:x;}return '('+o+')';}
+const HW={' ':278,':':278,',':278,'.':278,'+':584,'-':333,'−':333,'/':278,'(':333,')':333,'0':556,'1':556,'2':556,'3':556,'4':556,'5':556,'6':556,'7':556,'8':556,'9':556,'i':222,'l':222,'I':278,'j':222,'f':278,'t':278,'r':333,'m':833,'w':722,'M':833,'W':944};
+function tw(s,sz){let w=0;for(const ch of String(s))w+=HW[ch]||(ch>='A'&&ch<='Z'?667:556);return w*sz/1000;}
+function makePdf(pages){ // pages: array of op-strings
+ const objs=[];const add=s=>{objs.push(s);return objs.length;};
+ const cat=add(''),pgs=add(''),f1=add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>'),f2=add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>');
+ const kids=[];for(const ops of pages){const c=add('<< /Length '+ops.length+' >>\nstream\n'+ops+'\nendstream');
+  kids.push(add('<< /Type /Page /Parent '+pgs+' 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 '+f1+' 0 R /F2 '+f2+' 0 R >> >> /Contents '+c+' 0 R >>'));}
+ objs[cat-1]='<< /Type /Catalog /Pages '+pgs+' 0 R >>';objs[pgs-1]='<< /Type /Pages /Kids ['+kids.map(k=>k+' 0 R').join(' ')+'] /Count '+kids.length+' >>';
+ let out='%PDF-1.4\n%\xe2\xe3\xcf\xd3\n';const off=[];objs.forEach((o,i)=>{off.push(out.length);out+=(i+1)+' 0 obj\n'+o+'\nendobj\n';});
+ const xr=out.length;out+='xref\n0 '+(objs.length+1)+'\n0000000000 65535 f \n'+off.map(o=>String(o).padStart(10,'0')+' 00000 n \n').join('');
+ out+='trailer\n<< /Size '+(objs.length+1)+' /Root '+cat+' 0 R /Info << /Producer (Stempelfix by Pixel Scallywag) >> >>\nstartxref\n'+xr+'\n%%EOF\n';return out;}
+function pdfReport(st,D,a,b,L,lang,today,ctx){ctx=ctx||{from:firstDay(st,today),to:today,now:Date.now()};
+ const pages=[];let ops='',y=0,page=0;const T=(x,yy,s,sz,bold,right)=>{if(right)x-=tw(s,sz);ops+='BT /'+(bold?'F2':'F1')+' '+sz+' Tf '+x.toFixed(1)+' '+yy.toFixed(1)+' Td '+pdfStr(s)+' Tj ET\n';};
+ const line=(x1,y1,x2,y2,w)=>{ops+=(w||.5)+' w '+x1+' '+y1+' m '+x2+' '+y2+' l S\n';};const rect=(x,yy,w,h,g)=>{ops+=g+' g '+x+' '+yy+' '+w+' '+h+' re f 0 g\n';};
+ const C=[40,112,140,330,375,425,475,555];// date, wd, times/info, break, net, target, diff(right edge 555)
+ const head=()=>{page++;ops='';T(40,800,L.pdfTitle,18,true);T(555,804,'Stempelfix',9,false,true);
+  T(40,782,L.period+': '+L.dfmt(a)+' – '+L.dfmt(b)+(st.name?'   ·   '+st.name:''),10);
+  rect(40,752,515,18,'0.90');const hy=757;T(C[0]+4,hy,L.cols[0],9,true);T(C[1],hy,L.cols[1],9,true);T(C[2],hy,L.cols[2],9,true);
+  T(C[4]-6,hy,L.cols[3],9,true,true);T(C[5]-6,hy,L.cols[4],9,true,true);T(C[6]-6,hy,L.cols[5],9,true,true);T(551,hy,L.cols[6],9,true,true);y=738;};
+ const foot=()=>{T(40,28,L.made,7);T(555,28,L.page+' '+page,8,false,true);pages.push(ops);};
+ head();let alt=false;
+ for(const k of eachDay(a,b)){const i=dayInfo(st,D,k,ctx);const wk=dow(k)===0||dow(k)===6;
+  if(y<90){foot();head();}
+  if(alt)rect(40,y-4,515,15,'0.965');alt=!alt;
+  let info=i.ents.map(e=>fmtHM(e.s)+'–'+(e.e==null?'…':fmtHM(e.e))+(e.e!=null&&dkey(e.e)!==dkey(e.s)?'⁺':'')).join(', ').replace(/⁺/g,' (+1)');
+  const tl=i.type!=='work'?L.types[i.type]:(i.hol?L.hol(i.hol):'');if(tl)info=info?info+'  ·  '+tl:tl;
+  const projs=[...new Set(i.ents.map(e=>e.p).filter(Boolean))].join(', ');if(projs)info+=(info?'  ·  ':'')+projs;
+  const wn=dayWarn(st,D,k,ctx.now||Date.now());if(wn.length)info=wn.map(x=>'! '+L.wShort[x]).join(', ')+(info?'  ·  '+info:'');
+  while(info.length>4&&tw(info,8.5)>C[3]+40-C[2]-6)info=info.slice(0,-2)+'…';
+  const g=wk&&!i.net?'0.5 g ':'';ops+=g;
+  T(C[0]+4,y,L.dfmt(k),8.5);T(C[1],y,L.wd(k),8.5);T(C[2],y,info,8.5);
+  if(i.ents.length){T(C[4]-6,y,fmtDur(i.brk+i.auto+i.gap),8.5,false,true);}
+  if(i.net||i.ents.length)T(C[5]-6,y,fmtDur(i.net),8.5,true,true);if(i.target)T(C[6]-6,y,fmtDur(i.target),8.5,false,true);
+  if(i.counted&&(i.net||i.target))T(551,y,fmtDur(i.diff,true),8.5,false,true);if(g)ops+='0 g ';y-=15;}
+ const S=sumRange(st,D,a,b,ctx),bal=balance(st,D,b<today?b:today,today);
+ if(y<260){foot();head();}
+ y-=4;line(40,y+10,555,y+10,1);T(C[0]+4,y-4,L.total,10,true);T(C[5]-6,y-4,fmtDur(S.net),10,true,true);T(C[6]-6,y-4,fmtDur(S.target),10,true,true);T(551,y-4,fmtDur(S.diff,true),10,true,true);
+ y-=34;T(40,y,L.sumTitle,11,true);y-=16;
+ const kv=[[L.k.target,fmtDur(S.target)],[L.k.net,fmtDur(S.net)],[L.k.diff,fmtDur(S.diff,true)],[L.k.bal+' ('+L.dfmt(b<today?b:today)+')',fmtDur(bal,true)],[L.k.vac,String(S.vac).replace('.',lang==='de'?',':'.')],[L.k.sick,String(S.sick)]];
+ const O=overtime(st,D,a,b,ctx);kv.push([L.k.ot,fmtDur(O.total)]);if(st.law!=='de'&&O.total)kv.push([L.k.otComp,fmtDur(O.total*1.5)]);
+ const yy=+b.slice(0,4),cd=compDays(st,yy);if(cd.length)kv.push([L.k.comp+' '+yy,compTaken(st,yy)+' / '+cd.length]);
+ const wc=warnCount(st,D,a,b,ctx.now||Date.now());for(const x of Object.keys(wc))if(wc[x])kv.push([L.k.warn+': '+L.wShort[x],wc[x]+'×']);
+ for(const[k2,v]of kv){if(y<70){foot();head();}T(48,y,k2,9.5);T(300,y,v,9.5,true,true);y-=14;}
+ const P=projectTotals(st,D,a,b,ctx&&ctx.now);const pk=Object.keys(P).filter(p=>P[p]>0);
+ if(pk.length&&!(pk.length===1&&pk[0]==='')){y-=8;if(y<120){foot();head();}T(40,y,L.projTitle,11,true);y-=16;for(const p of pk.sort()){if(y<70){foot();head();}T(48,y,p||L.noProj,9.5);T(300,y,fmtDur(P[p]),9.5,true,true);y-=14;}}
+ if(y<110){foot();head();}y-=36;line(40,y,250,y);line(330,y,555,y);T(40,y-11,L.sigEmp,8);T(330,y-11,L.sigBoss,8);
+ foot();return makePdf(pages);}
+
+// ===== Stempelfix UI: i18n =====
+const APPVER='1.1';
+const S={de:{
+ presents:'präsentiert',tabs:['Heute','Verlauf','Berichte','Einstellungen'],
+ clockIn:'Einstempeln',clockOut:'Ausstempeln',onBreak:'In Pause',startBreak:'Pause starten',endBreak:'Pause beenden',
+ notIn:'Nicht eingestempelt',since:'Eingestempelt seit',breakSince:'Pause seit',today:'Heute',week:'Woche',month:'Monat',day:'Tag',
+ target:'Soll',actual:'Ist',diff:'Differenz',balance:'Gleitzeit-Konto',balInc:'inkl. heute',remain:'noch',over:'Überstunden',
+ endAt:'Soll erreicht um',reached:'Soll erreicht ✓',entries:'Einträge',noEntries:'Keine Einträge',project:'Projekt / Kunde',noProj:'Ohne Projekt',
+ note:'Notiz',addEntry:'Eintrag hinzufügen',editEntry:'Eintrag bearbeiten',date:'Datum',start:'Beginn',end:'Ende',running:'läuft',
+ breaks:'Pausen',addBreak:'Pause hinzufügen',save:'Speichern',cancel:'Abbrechen',del:'Löschen',delQ:'Diesen Eintrag löschen?',
+ nextDay:'+1 Tag',autoBrk:'Automatische Pause',autoNote:m=>'Gesetzliche Pausenregel: '+m+' min automatisch abgezogen',
+ dayType:'Tagesart',types:{work:'Arbeitstag',vac:'Urlaub',vac2:'½ Urlaub',sick:'Krank',hol:'Feiertag',comp:'Ersatzruhetag',flex:'Gleittag',off:'Frei'},
+ typesHelp:'Urlaub/Krank/Feiertag/Ersatzruhetag/Frei: Soll = 0. ½ Urlaub: halbes Soll. Gleittag: volles Soll, baut Gleitzeit ab.',
+ holiday:'Feiertag',wkSum:'Wochensumme',moSum:'Monatssumme',
+ periods:{tw:'Diese Woche',lw:'Letzte Woche',tm:'Dieser Monat',lm:'Letzter Monat',ty:'Dieses Jahr',cu:'Zeitraum'},
+ from:'Von',to:'Bis',summary:'Zusammenfassung',vacDays:'Urlaubstage',sickDays:'Krankheitstage',byProject:'Nach Projekt',
+ exportT:'Export',csv:'CSV-Tabelle',pdf:'PDF-Bericht',saveDl:'Speichern',share:'Teilen…',saved:p=>'Gespeichert: '+p,
+ shared:'Teilen geöffnet',dlBrowser:'Datei heruntergeladen',vacLeft:(u,t)=>'Urlaub '+u+' von '+t+' Tagen genommen',
+ sGeneral:'Allgemein',lang:'Sprache',auto:'Automatisch',theme:'Design',light:'Hell',dark:'Dunkel',
+ sWork:'Arbeitszeit',weekly:'Wochen-Soll (Stunden)',workdays:'Arbeitstage',perDay:'Soll pro Wochentag (h, leer = automatisch)',
+ region:'Feiertage',regionHelp:'Bewegliche Feiertage (Ostern, Himmelfahrt, Pfingsten, Fronleichnam, Buß- und Bettag) werden berechnet.',
+ brkRule:'Pausenregel',brkNone:'Keine',brkLu:'Luxemburg (Pause ab 6 h)',brkDe:'Deutschland ArbZG (30/45 min)',
+ luBrk:'Mindestpause automatisch abziehen (min, 0 = nur Hinweis)',luHelp:'Code du travail Art. L.211-16: Wer mehr als 6 h am Tag arbeitet, muss eine oder mehrere Pausen erhalten. Die Dauer legt das Gesetz nicht fest (Kollektivvertrag/Arbeitsvertrag); höchstens eine unbezahlte Pause pro Tag.',brkCustom:'Eigene',brkAfter:'ab Stunden',brkMin:'Minuten',
+ brkHelp:'Fehlt Pausenzeit, wird sie automatisch abgezogen (höchstens bis zur Schwelle). Lücken zwischen Einträgen zählen als Pause.',
+ night:'Schicht über Mitternacht',nightStart:'Dem Starttag zuordnen',nightSplit:'Um Mitternacht teilen',
+ startBal:'Anfangssaldo Gleitzeit (h:mm, ±)',trackFrom:'Konto zählt ab',vacYear:'Urlaubsanspruch / Jahr (Tage)',
+ name:'Name für PDF-Bericht',projects:'Projekte / Kunden',addProj:'Neues Projekt',add:'Hinzufügen',
+ sRemind:'Erinnerung',remind:'Erinnern, wenn noch eingestempelt',remindH:'nach Stunden',remindHelp:'Benachrichtigung, falls das Ausstempeln vergessen wurde.',
+ remindTitle:'Noch eingestempelt?',remindText:h=>'Du bist seit '+h+' Stunden eingestempelt. Ausstempeln vergessen?',
+ sData:'Daten',backup:'Backup erstellen (JSON)',restore:'Backup wiederherstellen',restoreQ:'Alle aktuellen Daten durch das Backup ersetzen?',
+ restored:n=>'Wiederhergestellt: '+n+' Einträge',badFile:'Keine gültige Stempelfix-Sicherung',wipe:'Alle Daten löschen',wipeQ:'Wirklich ALLE Einträge und Einstellungen löschen?',
+ wiped:'Alle Daten gelöscht',about:'Über',aboutT:'Stempelfix – Arbeitszeiterfassung. Alle Daten bleiben auf diesem Gerät. Keine Werbung, kein Tracking, kein Internet. Ein Projekt von Pixel Scallywag.',
+ errEnd:'Ende muss nach dem Beginn liegen',errLong:'Ein Eintrag darf höchstens 24 Stunden dauern',errBrk:'Pausen müssen innerhalb der Arbeitszeit liegen',
+ errOverlap:'Überschneidet sich mit einem anderen Eintrag',errRun:'Es läuft bereits ein Eintrag',yes:'Ja',no:'Nein',ok:'OK',
+ clockedIn:'Eingestempelt',clockedOut:'Ausgestempelt',brkStarted:'Pause gestartet',brkEnded:'Pause beendet',
+ wd:['So','Mo','Di','Mi','Do','Fr','Sa'],wdl:['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'],
+ pdfTitle:'Arbeitszeitnachweis',period:'Zeitraum',page:'Seite',made:'Erstellt mit Stempelfix (Pixel Scallywag) – alle Daten lokal erfasst',
+ cols:['Datum','Tag','Zeiten / Hinweis','Pause','Ist','Soll','Diff.'],total:'Summe',sumTitle:'Zusammenfassung',projTitle:'Projekte / Kunden',
+ k:{target:'Soll-Arbeitszeit',net:'Ist-Arbeitszeit',diff:'Differenz im Zeitraum',bal:'Gleitzeit-Konto',vac:'Urlaubstage',sick:'Krankheitstage',ot:'Überstunden',otComp:'Freizeitausgleich (1,5 ×)',comp:'Ersatzruhetage genommen/Anspruch',warn:'Hinweise'},
+ sigEmp:'Datum, Unterschrift Mitarbeiter/in',sigBoss:'Datum, Unterschrift Arbeitgeber/in',
+ csvHead:['Datum','Wochentag','Tagesart','Zeiten','Pause (min)','Auto-Pause (min)','Ist (h:mm)','Ist (h)','Soll (h:mm)','Soll (h)','Differenz (h:mm)','Differenz (h)','Projekte','Notizen','Hinweise'],
+ fileBase:'Arbeitszeit'},
+en:{
+ presents:'presents',tabs:['Today','History','Reports','Settings'],
+ clockIn:'Clock in',clockOut:'Clock out',onBreak:'On break',startBreak:'Start break',endBreak:'End break',
+ notIn:'Not clocked in',since:'Clocked in since',breakSince:'On break since',today:'Today',week:'Week',month:'Month',day:'Day',
+ target:'Target',actual:'Actual',diff:'Difference',balance:'Flexitime balance',balInc:'incl. today',remain:'left',over:'Overtime',
+ endAt:'Target reached at',reached:'Target reached ✓',entries:'Entries',noEntries:'No entries',project:'Project / client',noProj:'No project',
+ note:'Note',addEntry:'Add entry',editEntry:'Edit entry',date:'Date',start:'Start',end:'End',running:'running',
+ breaks:'Breaks',addBreak:'Add break',save:'Save',cancel:'Cancel',del:'Delete',delQ:'Delete this entry?',
+ nextDay:'+1 day',autoBrk:'Automatic break',autoNote:m=>'Statutory break rule: '+m+' min deducted automatically',
+ dayType:'Day type',types:{work:'Work day',vac:'Vacation',vac2:'½ vacation',sick:'Sick',hol:'Holiday',comp:'Comp. day off',flex:'Flex day',off:'Day off'},
+ typesHelp:'Vacation/sick/holiday/comp. day off/day off: target = 0. ½ vacation: half target. Flex day: full target, uses up flexitime.',
+ holiday:'Public holiday',wkSum:'Week total',moSum:'Month total',
+ periods:{tw:'This week',lw:'Last week',tm:'This month',lm:'Last month',ty:'This year',cu:'Custom'},
+ from:'From',to:'To',summary:'Summary',vacDays:'Vacation days',sickDays:'Sick days',byProject:'By project',
+ exportT:'Export',csv:'CSV spreadsheet',pdf:'PDF report',saveDl:'Save',share:'Share…',saved:p=>'Saved: '+p,
+ shared:'Share sheet opened',dlBrowser:'File downloaded',vacLeft:(u,t)=>u+' of '+t+' vacation days taken',
+ sGeneral:'General',lang:'Language',auto:'Automatic',theme:'Theme',light:'Light',dark:'Dark',
+ sWork:'Working time',weekly:'Weekly target (hours)',workdays:'Work days',perDay:'Target per weekday (h, empty = automatic)',
+ region:'Public holidays',regionHelp:'Movable holidays (Easter, Ascension, Whitsun, Corpus Christi, Repentance Day) are calculated.',
+ brkRule:'Break rule',brkNone:'None',brkLu:'Luxembourg (break after 6 h)',brkDe:'Germany ArbZG (30/45 min)',
+ luBrk:'Deduct minimum break automatically (min, 0 = warning only)',luHelp:'Code du travail Art. L.211-16: anyone working more than 6 h a day must get one or more breaks. The law does not fix the length (collective agreement / contract); at most one unpaid break per day.',brkCustom:'Custom',brkAfter:'after hours',brkMin:'minutes',
+ brkHelp:'Missing break time is deducted automatically (at most down to the threshold). Gaps between entries count as breaks.',
+ night:'Shifts across midnight',nightStart:'Count on start day',nightSplit:'Split at midnight',
+ startBal:'Opening flexitime balance (h:mm, ±)',trackFrom:'Balance counts from',vacYear:'Vacation allowance / year (days)',
+ name:'Name for PDF report',projects:'Projects / clients',addProj:'New project',add:'Add',
+ sRemind:'Reminder',remind:'Remind me if still clocked in',remindH:'after hours',remindHelp:'Notification in case you forgot to clock out.',
+ remindTitle:'Still clocked in?',remindText:h=>'You have been clocked in for '+h+' hours. Forgot to clock out?',
+ sData:'Data',backup:'Create backup (JSON)',restore:'Restore backup',restoreQ:'Replace all current data with the backup?',
+ restored:n=>'Restored: '+n+' entries',badFile:'Not a valid Stempelfix backup',wipe:'Delete all data',wipeQ:'Really delete ALL entries and settings?',
+ wiped:'All data deleted',about:'About',aboutT:'Stempelfix – work time tracking. All data stays on this device. No ads, no tracking, no internet. A Pixel Scallywag project.',
+ errEnd:'End must be after start',errLong:'An entry can last at most 24 hours',errBrk:'Breaks must lie within the working time',
+ errOverlap:'Overlaps with another entry',errRun:'An entry is already running',yes:'Yes',no:'No',ok:'OK',
+ clockedIn:'Clocked in',clockedOut:'Clocked out',brkStarted:'Break started',brkEnded:'Break ended',
+ wd:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],wdl:['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],
+ pdfTitle:'Working time report',period:'Period',page:'Page',made:'Created with Stempelfix (Pixel Scallywag) – all data recorded locally',
+ cols:['Date','Day','Times / remark','Break','Actual','Target','Diff.'],total:'Total',sumTitle:'Summary',projTitle:'Projects / clients',
+ k:{target:'Target working time',net:'Actual working time',diff:'Difference in period',bal:'Flexitime balance',vac:'Vacation days',sick:'Sick days',ot:'Overtime',otComp:'Time off in lieu (1.5 ×)',comp:'Comp. days off taken/entitled',warn:'Notes'},
+ sigEmp:'Date, employee signature',sigBoss:'Date, employer signature',
+ csvHead:['Date','Weekday','Day type','Times','Break (min)','Auto break (min)','Actual (h:mm)','Actual (h)','Target (h:mm)','Target (h)','Difference (h:mm)','Difference (h)','Projects','Notes','Warnings'],
+ fileBase:'WorkTime'}};
+// ---- v1.1: Luxembourg labour-law profile, overtime, warnings, compensatory days, iPhone web app ----
+Object.assign(S.de,{autoNote:m=>'Pausenregel: '+m+' min automatisch abgezogen',
+ law:'Arbeitsrecht',lawLu:'Luxemburg',lawDe:'Deutschland',lawHelp:'Luxemburg (Code du travail) ist Standard. Ein Wechsel setzt Feiertage, Pausenregel und Urlaubsanspruch auf die Vorgaben des Landes.',
+ lawApplied:l=>l==='lu'?'Luxemburg: Feiertage LU, Pause ab 6 h, 26 Urlaubstage':'Deutschland: bundesweite Feiertage, ArbZG-Pausen, 20 Urlaubstage (BUrlG)',
+ dayNorm:'Normalarbeitszeit / Tag (h)',maxDay:'Höchstarbeitszeit / Tag (h)',maxWeek:'Höchstarbeitszeit / Woche (h)',
+ limitsHelp:'LU: normal 8 h/Tag und 40 h/Woche, höchstens 10 h/Tag und 48 h/Woche inkl. Überstunden. Darüber zeigt die App Warnungen.',
+ compRule:'Feiertag fällt auf Sonntag / freien Tag',compAll:'Bei Sonntag oder freiem Tag',compSun:'Nur bei Sonntag',compOff:'Nicht anzeigen',
+ compHelp:'Luxemburg: Fällt ein gesetzlicher Feiertag auf einen Sonntag oder einen Tag, an dem Sie ohnehin nicht arbeiten (z. B. Samstag), steht Ihnen ein Ersatzruhetag zu. Er ist innerhalb von 3 Monaten zu nehmen (Nov./Dez. notfalls bis März). Markieren Sie den genommenen Tag als „Ersatzruhetag“.',
+ comp:'Ersatzruhetage',compLine:(t,n,y)=>t+' von '+n+' genommen ('+y+')',compNote:u=>'Feiertag an einem freien Tag: Anspruch auf 1 Ersatzruhetag (zu nehmen bis '+u+')',
+ ot:'Überstunden',otDef:(d,w)=>'über '+d+'/Tag bzw. '+w+'/Woche',otComp:'Ausgleich 1:30 h je Stunde',
+ otHelp:'Code du travail: Ausgleich 1,5 h Freizeit je Überstunde oder mindestens +40 % Lohn. Bei vereinbarter Gleitzeit oder Referenzperiode (POT) sind Stunden über 8/40 innerhalb des Rahmens keine Überstunden. Das Gleitzeit-Konto zeigt immer Ist minus Soll.',
+ warnT:'Hinweise Arbeitszeitrecht',w:{day:h=>'Mehr als '+h+' an einem Tag (Höchstarbeitszeit)',brk:()=>'Mehr als 6 h ohne Pause: Pause erforderlich',rest:()=>'Weniger als 11 h Ruhezeit seit dem letzten Einsatz',week:h=>'Mehr als '+h+' in dieser Woche (Höchstarbeitszeit)'},
+ wsT:{day:h=>'>'+h+'/Tag',brk:()=>'>6 h ohne Pause',rest:()=>'Ruhezeit <11 h',week:h=>'>'+h+'/Woche'},
+ remindPwa:'Auf dem iPhone (Web-App) nicht verfügbar. Ohne eigenen Push-Server kann eine Web-App keine Benachrichtigung senden, solange sie geschlossen ist. Tipp: In der Kurzbefehle-App eine Automation „Tageszeit“ (z. B. 18:00) mit „Mitteilung zeigen“ anlegen.',
+ idbRestored:'Daten aus der internen Sicherheitskopie wiederhergestellt',
+ pwaInstall:'Tipp: In Safari über Teilen → „Zum Home-Bildschirm“ als App installieren. Dann läuft Stempelfix offline im Vollbild.'});
+Object.assign(S.en,{autoNote:m=>'Break rule: '+m+' min deducted automatically',
+ law:'Labour law',lawLu:'Luxembourg',lawDe:'Germany',lawHelp:'Luxembourg (Code du travail) is the default. Switching sets public holidays, break rule and leave allowance to that country’s defaults.',
+ lawApplied:l=>l==='lu'?'Luxembourg: LU holidays, break after 6 h, 26 days leave':'Germany: nationwide holidays, ArbZG breaks, 20 days leave (BUrlG)',
+ dayNorm:'Normal working time / day (h)',maxDay:'Maximum working time / day (h)',maxWeek:'Maximum working time / week (h)',
+ limitsHelp:'LU: normally 8 h/day and 40 h/week, at most 10 h/day and 48 h/week incl. overtime. Beyond that the app shows warnings.',
+ compRule:'Holiday on a Sunday / day off',compAll:'Sunday or non-working day',compSun:'Sunday only',compOff:'Don’t show',
+ compHelp:'Luxembourg: if a legal public holiday falls on a Sunday or on a day you would not work anyway (e.g. Saturday), you are entitled to a compensatory day off, to be taken within 3 months (Nov/Dec holidays: by March at the latest). Mark the day you take as “Comp. day off”.',
+ comp:'Compensatory days off',compLine:(t,n,y)=>t+' of '+n+' taken ('+y+')',compNote:u=>'Holiday on a non-working day: entitled to 1 compensatory day off (take by '+u+')',
+ ot:'Overtime',otDef:(d,w)=>'beyond '+d+'/day or '+w+'/week',otComp:'Compensation 1:30 h per hour',
+ otHelp:'Code du travail: compensation of 1.5 h time off per overtime hour or at least +40 % pay. With agreed flexitime or a reference period (POT), hours beyond 8/40 within the framework are not overtime. The flexitime balance always shows actual minus target.',
+ warnT:'Working time law notes',w:{day:h=>'More than '+h+' in one day (maximum working time)',brk:()=>'More than 6 h without a break: a break is required',rest:()=>'Less than 11 h rest since the last shift',week:h=>'More than '+h+' this week (maximum working time)'},
+ wsT:{day:h=>'>'+h+'/day',brk:()=>'>6 h no break',rest:()=>'rest <11 h',week:h=>'>'+h+'/week'},
+ remindPwa:'Not available on iPhone (web app). Without its own push server a web app cannot send notifications while it is closed. Tip: in the Shortcuts app, create a “Time of Day” automation (e.g. 6 pm) with “Show Notification”.',
+ idbRestored:'Data restored from the internal safety copy',
+ pwaInstall:'Tip: in Safari use Share → “Add to Home Screen” to install it as an app. Stempelfix then runs offline in full screen.'});
+
+// ===== Stempelfix UI: state, views, actions =====
+const $=id=>document.getElementById(id);
+const A=window.StempelfixAndroid||null;
+const NOW=()=>window.__fakeNow||Date.now();
+// central monetization hook – deliberately DISABLED (no ads / IAP in this app); keeps the Pixel Scallywag API shape
+const Monetization={enabled:false,adSlots:[],iap:[],rewardedAvailable:()=>false,showRewarded:(s,cb)=>cb&&cb(false),showInterstitial:()=>{},buy:(p,cb)=>cb&&cb(false),owned:()=>false};
+const KEY='stempelfix_v1';
+const PWA=!!window.SF_PWA;
+const DEF=()=>({v:2,lang:null,theme:'auto',law:'lu',region:'LU',dayNorm:480,maxDay:600,maxWeek:2880,compRule:'all',luBrk:0,weekMin:2400,workdays:[false,true,true,true,true,true,false],perDay:[null,null,null,null,null,null,null],
+ breakRule:'lu',brkT:360,brkM:30,night:'start',startBal:0,trackFrom:null,vacYear:26,name:'',remind:true,remindH:10,projects:[],lastProj:'',entries:[],days:{}});
+let st;function load(){try{st=Object.assign(DEF(),JSON.parse(localStorage.getItem(KEY)||'{}'));}catch(e){st=DEF();}
+ if(!Array.isArray(st.entries))st.entries=[];if(!st.days||typeof st.days!=='object')st.days={};
+ if((+st.v||1)<2){if(st.breakRule==='none')st.breakRule=st.region&&st.region.startsWith('DE')?'none':'lu';if(st.region&&st.region.startsWith('DE'))st.law='de';st.v=2;}}
+// IndexedDB mirror (web app only): survives a cleared localStorage; restored automatically on start
+const IDB={db:null,open(){return new Promise((res,rej)=>{if(!window.indexedDB)return rej(new Error('no idb'));const r=indexedDB.open('stempelfix',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});},
+ async put(v){try{const db=this.db||(this.db=await this.open());db.transaction('kv','readwrite').objectStore('kv').put(v,KEY);}catch(e){}},
+ async get(){try{const db=this.db||(this.db=await this.open());return await new Promise(r=>{const q=db.transaction('kv').objectStore('kv').get(KEY);q.onsuccess=()=>r(q.result||null);q.onerror=()=>r(null);});}catch(e){return null;}}};
+function save(){const j=JSON.stringify(st);try{localStorage.setItem(KEY,j);}catch(e){}if(PWA)IDB.put(j);}
+load();
+const lang=()=>st.lang||((navigator.language||'en').toLowerCase().startsWith('de')?'de':'en');
+const T=()=>S[lang()];
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today=()=>dkey(NOW());
+const fmtDate=(k,o)=>new Intl.DateTimeFormat(lang()==='de'?'de-DE':'en-GB',o||{weekday:'short',day:'numeric',month:'short'}).format(kdate(k));
+const dShort=k=>{const s=fmtDateS(k);return lang()==='de'?s.slice(0,6):s.slice(0,5);};
+const fmtDateS=k=>new Intl.DateTimeFormat(lang()==='de'?'de-DE':'en-GB',{day:'2-digit',month:'2-digit',year:'numeric'}).format(kdate(k));
+const holName=c=>HN[c]?HN[c][lang()==='de'?0:1]:c;
+const sgn=m=>m>0?'pos':m<0?'neg':'';
+const hh=m=>String(Math.round(m/6)/10).replace('.',lang()==='de'?',':'.')+' h';
+function Lcore(){const t=T();return Object.assign({},t,{hol:holName,wd:k=>t.wd[dow(k)],dfmt:fmtDateS,
+ wShort:{day:t.wsT.day(hh(st.maxDay)),brk:t.wsT.brk(),rest:t.wsT.rest(),week:t.wsT.week(hh(st.maxWeek))},
+ k:Object.assign({},t.k,{ot:t.k.ot+' ('+t.otDef(hh(st.dayNorm),hh(st.weekMin))+')'})});}
+const wText=c=>T().w[c](c==='week'?hh(st.maxWeek):hh(st.maxDay));
+function warnBox(list){if(!list.length)return'';return `<div class="wbox" data-warn="${list.join(' ')}"><b>⚠ ${T().warnT}</b>${list.map(c=>`<div>• ${esc(wText(c))}</div>`).join('')}</div>`;}
+function otCard(a,b,label){const t=T(),o=overtime(st,D_(),a,b,CX());return `<div class="set"><div class="k">${t.ot} <small>${t.otDef(hh(st.dayNorm),hh(st.weekMin))}</small></div><b class="num ${o.total?'warnc':''}" data-ot="${label}">${fmtDur(o.total)}</b></div>`+(o.total&&st.law!=='de'?`<div class="set"><div class="k">${t.otComp}</div><b class="num">${fmtDur(o.total*1.5)}</b></div>`:'');}
+let _D=null;const D_=()=>_D||idx();
+const running=()=>st.entries.find(e=>e.e==null)||null;
+const openBreak=e=>e&&(e.br||[]).find(b=>b.e==null)||null;
+function idx(){return buildIndex(st,NOW());}
+const CX=()=>({from:firstDay(st,today()),to:today(),now:NOW()});
+let toastT;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2200);}
+const IC={
+ today:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg>',
+ hist:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
+ rep:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 3h9l4 4v14H6z"/><path d="M9 13h7M9 17h5M9 9h3"/></svg>',
+ set:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>',
+ play:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l11-6.5a1 1 0 0 0 0-1.72l-11-6.5A1 1 0 0 0 8 5.5z"/></svg>',
+ stop:'<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2.5"/></svg>',
+ cup:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 9h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM17 10h1.5a2.5 2.5 0 0 1 0 5H17M8 3v3M12 3v3"/></svg>',
+ l:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg>',
+ r:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg>',
+ x:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+ chev:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" style="color:var(--mut)"><path d="M9 5l7 7-7 7"/></svg>'};
+let tab='today',hmode='week',hk=null,rp='tm',rFrom=null,rTo=null;
+
+function applyTheme(){const d=st.theme==='dark'||(st.theme==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);
+ document.documentElement.dataset.theme=d?'dark':'light';document.documentElement.lang=lang();try{A&&A.setDark&&A.setDark(d);}catch(e){}}
+function renderTabs(){const t=T();$('tabs').innerHTML=[['today',IC.today],['hist',IC.hist],['rep',IC.rep],['set',IC.set]].map(([k,ic],i)=>`<button data-tab="${k}" class="${tab===k?'on':''}">${ic}<span>${t.tabs[i]}</span></button>`).join('');}
+function render(){_D=null;applyTheme();renderTabs();const v={today:vToday,hist:vHist,rep:vRep,set:vSet}[tab];$('app').innerHTML=v();
+ $('fab').style.display=tab==='hist'?'grid':'none';after();}
+function after(){if(tab==='today')tick();}
+
+// ---------- TODAY ----------
+function entRow(e,showDate){const t=T();const brk=(e.br||[]).reduce((s,b)=>s+((b.e==null?NOW():b.e)-b.s),0)/MIN;
+ const E=e.e==null?NOW():e.e;const net=((E-e.s)/MIN)-brk;const nd=e.e!=null&&dkey(e.e)!==dkey(e.s);
+ return `<div class="ent" data-edit="${e.id}"><div class="sp"><div class="tm">${showDate?esc(fmtDate(dkey(e.s)))+' · ':''}${fmtHM(e.s)} – ${e.e==null?'<span class="tag">'+t.running+'</span>':fmtHM(e.e)+(nd?' <span class="tag">'+t.nextDay+'</span>':'')}</div>
+ <div class="pj">${e.p?esc(e.p)+' · ':''}${brk>0?t.breaks+' '+fmtDur(brk)+' · ':''}${e.n?esc(e.n):''}</div></div><div class="num b">${fmtDur(net)}</div>${IC.chev}</div>`;}
+function vToday(){const t=T(),k=today(),D=idx(),i=dayInfo(st,D,k,CX()),r=running(),ob=openBreak(r);
+ const wk=sumRange(st,D,weekStart(k),k,CX()),wkT=sumRange(st,D,weekStart(k),addDays(weekStart(k),6)).target;
+ const bal=balance(st,D,k,k);const pct=i.target?Math.min(100,i.net/i.target*100):(i.net?100:0);
+ const projChips=st.projects.length?`<div class="chips" style="justify-content:center;margin-top:12px">${['',...st.projects].map(p=>`<button class="chip ${(r?r.p:st.lastProj)===p?'on':''}" data-proj="${esc(p)}">${p?esc(p):t.noProj}</button>`).join('')}</div>`:'';
+ const lbl=i.type!=='work'?`<span class="tag ${i.type==='sick'?'s':'v'}">${t.types[i.type]}</span>`:i.hol?`<span class="tag h">${esc(holName(i.hol))}</span>`:'';
+ let endAt='';if(i.target&&i.net<i.target&&r&&!ob)endAt=`<div class="note">${t.endAt} <b class="num">${fmtHM(NOW()+(i.target-i.net)*MIN)}</b></div>`;else if(i.target&&i.net>=i.target)endAt=`<div class="note pos">${t.reached}</div>`;
+ return `<div class="top"><div class="sp"><h1>Stempelfix</h1><div class="sub">${esc(fmtDate(k,{weekday:'long',day:'numeric',month:'long'}))} ${lbl}</div></div></div><div class="wrap">
+ <div class="card clock"><button id="cbtn" class="${r?(ob?'pause':'on'):''}" data-act="clock">${r?IC.stop:IC.play}<div class="t" id="ctime">${r?'0:00:00':fmtDur(i.net)}</div><div class="l">${r?t.clockOut:t.clockIn}</div></button>
+ <div class="since" id="since">${r?(ob?t.breakSince+' '+fmtHM(ob.s):t.since+' '+fmtHM(r.s)+(dkey(r.s)!==k?' ('+esc(fmtDate(dkey(r.s)))+')':'')):t.notIn}</div>
+ ${r?`<div style="margin-top:12px"><button class="btn w" data-act="brk">${IC.cup.replace('<svg','<svg width="18" height="18" style="vertical-align:-4px;margin-right:6px"')}${ob?t.endBreak:t.startBreak}</button></div>`:''}
+ ${projChips}</div>
+ <div class="card"><div class="row"><div class="sp"><h3>${t.today}</h3><div class="big" id="tnet">${fmtDur(i.net)}</div></div>
+ <div style="text-align:right"><div class="sm mut">${t.target} ${fmtDur(i.target)}</div><div class="b num ${sgn(i.diff)}" id="tdiff">${fmtDur(i.diff,true)}</div></div></div>
+ <div class="bar"><i id="tbar" class="${i.net>=i.target&&i.target?'ov':''}" style="width:${pct}%"></i></div>${endAt}${i.auto?`<div class="note">${t.autoNote(i.auto)}</div>`:''}</div>
+ ${warnBox(dayWarn(st,D,k,NOW()).concat(weekWarn(st,D,weekStart(k))?['week']:[]))}
+ <div class="grid3"><div class="kpi"><div class="l">${t.week}</div><div class="v">${fmtDur(wk.net)}</div><div class="l">${t.target} ${fmtDur(wkT)}</div></div>
+ <div class="kpi"><div class="l">${t.week} ${t.diff}</div><div class="v ${sgn(wk.diff)}">${fmtDur(wk.diff,true)}</div><div class="l">${t.balInc}</div></div>
+ <div class="kpi" data-act="gohist"><div class="l">${t.balance}</div><div class="v ${sgn(bal)}" id="tbal">${fmtDur(bal,true)}</div><div class="l">${t.balInc}</div></div></div>
+ ${(()=>{const ow=overtime(st,D,weekStart(k),addDays(weekStart(k),6),CX()),om=overtime(st,D,monthStart(k),monthEnd(k),CX());
+  return `<div class="card"><div class="row"><div class="sp"><h3 style="margin:0">${t.ot}</h3><div class="sm mut">${t.otDef(hh(st.dayNorm),hh(st.weekMin))}</div></div>
+  <div class="kv"><span>${t.week}</span><b class="num ${ow.total?'warnc':''}" id="tot">${fmtDur(ow.total)}</b></div><div class="kv"><span>${t.month}</span><b class="num ${om.total?'warnc':''}">${fmtDur(om.total)}</b></div></div></div>`;})()}
+ <div class="card"><div class="row"><h3 class="sp" style="margin:0">${t.entries}</h3><button class="btn s" data-act="add" data-day="${k}">+ ${t.addEntry}</button></div>
+ ${i.ents.length?i.ents.map(e=>entRow(e,dkey(e.s)!==k)).join(''):`<div class="empty">${t.noEntries}</div>`}</div>
+ ${PWA&&!standalone()&&isIOS()?`<div class="note" style="text-align:center">${t.pwaInstall}</div>`:''}</div>`;}
+const isIOS=()=>/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const standalone=()=>!!(navigator.standalone||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches));
+function tick(){const r=running();if(tab!=='today')return;const c=$('ctime');if(!c)return;const k=today(),D=idx(),i=dayInfo(st,D,k,CX());
+ if(r){const ob=openBreak(r);let ms;if(ob)ms=NOW()-ob.s;else{const brk=(r.br||[]).reduce((s,b)=>s+((b.e==null?NOW():b.e)-b.s),0);ms=NOW()-r.s-brk;}
+  const s=Math.max(0,Math.floor(ms/1000));c.textContent=Math.floor(s/3600)+':'+pad(Math.floor(s/60)%60)+':'+pad(s%60);}
+ const tn=$('tnet');if(tn){tn.textContent=fmtDur(i.net);const td=$('tdiff');td.textContent=fmtDur(i.diff,true);td.className='b num '+sgn(i.diff);
+  const b=$('tbar');b.style.width=(i.target?Math.min(100,i.net/i.target*100):(i.net?100:0))+'%';const bl=$('tbal'),bal=balance(st,D,k,k);bl.textContent=fmtDur(bal,true);bl.className='v '+sgn(bal);}}
+setInterval(tick,1000);
+
+function clockToggle(){const t=T(),r=running(),n=NOW();
+ if(r){const ob=openBreak(r);if(ob)ob.e=n;r.e=Math.max(n,r.s+MIN);
+  r.br=(r.br||[]).filter(b=>b.e>b.s);cancelRem();toast(t.clockedOut+' '+fmtHM(r.e));}
+ else{const e={id:uid(),s:n,e:null,br:[],p:st.lastProj||'',n:''};st.entries.push(e);schedRem(e);toast(t.clockedIn+' '+fmtHM(n));try{A&&A.askNotif&&st.remind&&A.askNotif();}catch(x){}}
+ save();render();try{navigator.vibrate&&navigator.vibrate(25);}catch(x){}}
+function breakToggle(){const t=T(),r=running();if(!r)return;const ob=openBreak(r),n=NOW();r.br=r.br||[];
+ if(ob){ob.e=n;toast(t.brkEnded);}else{r.br.push({s:n,e:null});toast(t.brkStarted);}save();render();}
+function schedRem(e){if(!A||!A.setReminder)return;if(!st.remind){cancelRem();return;}const t=T();try{A.setReminder(e.s+st.remindH*HOUR,t.remindTitle,t.remindText(st.remindH));}catch(x){}}
+function cancelRem(){try{A&&A.cancelReminder&&A.cancelReminder();}catch(x){}}
+
+// ---------- HISTORY ----------
+function vHist(){const t=T();hk=hk||today();const D=idx();_D=D;let body='',lbl='';
+ if(hmode==='day'){const i=dayInfo(st,D,hk,CX());lbl=fmtDate(hk,{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  body=`<div class="card"><div class="row"><div class="sp"><h3>${t.actual}</h3><div class="big">${fmtDur(i.net)}</div></div><div style="text-align:right"><div class="sm mut">${t.target} ${fmtDur(i.target)}</div><div class="b num ${sgn(i.diff)}">${fmtDur(i.diff,true)}</div></div></div>
+  ${i.hol?`<div class="note"><span class="tag h">${t.holiday}</span> ${esc(holName(i.hol))}</div>`:''}${(()=>{const c=i.hol&&compDays(st,+hk.slice(0,4)).find(x=>x.k===hk);return c?`<div class="note" id="compnote">↻ ${esc(t.compNote(fmtDateS(c.until)))}</div>`:'';})()}${i.auto?`<div class="note">${t.autoNote(i.auto)}</div>`:''}</div>
+  ${warnBox(dayWarn(st,D,hk,NOW()))}
+  <div class="card"><h3>${t.dayType}</h3><div class="chips">${DAYTYPES.map(d=>`<button class="chip ${i.type===d?'on':''}" data-dtype="${d}">${t.types[d]}</button>`).join('')}</div><div class="note">${t.typesHelp}</div></div>
+  <div class="card"><div class="row"><h3 class="sp" style="margin:0">${t.entries}</h3><button class="btn s" data-act="add" data-day="${hk}">+ ${t.addEntry}</button></div>${i.ents.length?i.ents.map(e=>entRow(e,dkey(e.s)!==hk)).join(''):`<div class="empty">${t.noEntries}</div>`}</div>`;}
+ else if(hmode==='week'){const a=weekStart(hk),b=addDays(a,6),s=sumRange(st,D,a,b,CX());
+  lbl=dShort(a)+' – '+fmtDateS(b)+' · '+(lang()==='de'?'KW ':'W')+isoWeek(a);
+  let rows='';for(const k of eachDay(a,b)){const i=dayInfo(st,D,k,CX());const pct=i.target?Math.min(100,i.net/i.target*100):(i.net?100:0);
+   const tg=i.type!=='work'?`<span class="tag ${i.type==='sick'?'s':'v'}">${t.types[i.type]}</span>`:i.hol?`<span class="tag h">${esc(holName(i.hol))}</span>`:'';
+   const wn=dayWarn(st,D,k,NOW());rows+=`<div class="wk" data-day="${k}"><div><div class="b">${t.wd[dow(k)]}${wn.length?` <span class="wdot" title="${esc(wn.map(wText).join(' · '))}">!</span>`:''}</div><div class="sm mut">${dShort(k)}</div></div><div>${tg||`<div class="bar" style="margin:0"><i class="${i.net>=i.target&&i.target?'ov':''}" style="width:${pct}%"></i></div>`}</div>
+   <div class="num b" style="text-align:right">${i.net||i.ents.length?fmtDur(i.net):'–'}</div><div class="num sm ${sgn(i.diff)}" style="text-align:right">${i.counted&&(i.net||i.target)?fmtDur(i.diff,true):''}</div></div>`;}
+  body=`<div class="card"><div class="row"><div class="sp"><h3>${t.wkSum}</h3><div class="big">${fmtDur(s.net)}</div></div><div style="text-align:right"><div class="sm mut">${t.target} ${fmtDur(s.target)}</div><div class="b num ${sgn(s.diff)}">${fmtDur(s.diff,true)}</div></div></div>${otCard(a,b,'week')}</div>${warnBox(weekWarn(st,D,a)?['week']:[])}<div class="card">${rows}</div>`;}
+ else{const a=monthStart(hk),b=monthEnd(hk),s=sumRange(st,D,a,b,CX());lbl=fmtDate(hk,{month:'long',year:'numeric'});
+  let cells=t.wd.slice(1).concat(t.wd[0]).map(w=>`<div class="h">${w}</div>`).join('');for(let n=0;n<(dow(a)+6)%7;n++)cells+='<div class="c x"></div>';
+  for(const k of eachDay(a,b)){const i=dayInfo(st,D,k,CX());const cl=i.hol||i.type==='hol'?'hol':(i.type==='vac'||i.type==='vac2')?'vac':i.type==='sick'?'sick':'';
+   cells+=`<div class="c ${cl} ${k===today()?'td':''} ${dayWarn(st,D,k,NOW()).length?'w':''}" data-day="${k}"><span class="d">${+k.slice(8)}</span>${i.net?`<span class="n">${fmtDur(i.net)}</span>`:''}${i.counted&&(i.net||i.target)?`<span class="${sgn(i.diff)}">${fmtDur(i.diff,true)}</span>`:''}</div>`;}
+  body=`<div class="card"><div class="row"><div class="sp"><h3>${t.moSum}</h3><div class="big">${fmtDur(s.net)}</div></div><div style="text-align:right"><div class="sm mut">${t.target} ${fmtDur(s.target)}</div><div class="b num ${sgn(s.diff)}">${fmtDur(s.diff,true)}</div></div></div>
+  <div class="note">${t.balance} (${fmtDateS(b<today()?b:today())}): <b class="${sgn(balance(st,D,b<today()?b:today(),today()))}">${fmtDur(balance(st,D,b<today()?b:today(),today()),true)}</b> · ${t.vacDays} ${String(s.vac).replace('.',lang()==='de'?',':'.')} · ${t.sickDays} ${s.sick}</div>${otCard(a,b,'month')}</div><div class="card"><div class="cal">${cells}</div></div>`;}
+ return `<div class="top"><h1>${t.tabs[1]}</h1></div><div class="wrap"><div class="seg">${[['day',t.day],['week',t.week],['month',t.month]].map(([m,l])=>`<button data-hmode="${m}" class="${hmode===m?'on':''}">${l}</button>`).join('')}</div>
+ <div class="nav"><button class="ib" data-act="prev">${IC.l}</button><div class="lbl" id="hlbl">${esc(lbl)}</div><button class="ib" data-act="next">${IC.r}</button></div>${body}</div>`;}
+function isoWeek(k){const d=kdate(k);d.setDate(d.getDate()+3-((d.getDay()+6)%7));const w1=new Date(d.getFullYear(),0,4);return 1+Math.round(((d-w1)/864e5-3+((w1.getDay()+6)%7))/7);}
+
+// ---------- REPORTS ----------
+function period(){const k=today();switch(rp){case 'tw':return[weekStart(k),addDays(weekStart(k),6)];case 'lw':{const a=addDays(weekStart(k),-7);return[a,addDays(a,6)];}
+ case 'tm':return[monthStart(k),monthEnd(k)];case 'lm':{const a=monthStart(addDays(monthStart(k),-1));return[a,monthEnd(a)];}case 'ty':return[k.slice(0,4)+'-01-01',k.slice(0,4)+'-12-31'];
+ default:{const a=rFrom||monthStart(k),b=rTo||k;return a<=b?[a,b]:[b,a];}}}
+function vRep(){const t=T(),[a,b]=period(),D=idx(),s=sumRange(st,D,a,b,CX()),k=today(),bal=balance(st,D,b<k?b:k,k),P=projectTotals(st,D,a,b,NOW());
+ const yr=sumRange(st,D,k.slice(0,4)+'-01-01',k.slice(0,4)+'-12-31',CX());const pk=Object.keys(P).filter(p=>P[p]>0).sort();
+ return `<div class="top"><h1>${t.tabs[2]}</h1></div><div class="wrap"><div class="chips">${Object.entries(t.periods).map(([p,l])=>`<button class="chip ${rp===p?'on':''}" data-rp="${p}">${l}</button>`).join('')}</div>
+ ${rp==='cu'?`<div class="two" style="margin-top:6px"><div class="fld"><label>${t.from}</label><input type="date" id="rf" value="${a}"></div><div class="fld"><label>${t.to}</label><input type="date" id="rt" value="${b}"></div></div>`:''}
+ <div class="card"><h3>${t.summary} · ${fmtDateS(a)} – ${fmtDateS(b)}</h3>
+ <div class="set"><div class="k">${t.target}</div><b class="num">${fmtDur(s.target)}</b></div><div class="set"><div class="k">${t.actual}</div><b class="num">${fmtDur(s.net)}</b></div>
+ <div class="set"><div class="k">${t.diff}</div><b class="num ${sgn(s.diff)}">${fmtDur(s.diff,true)}</b></div><div class="set"><div class="k">${t.balance} <small>${fmtDateS(b<k?b:k)}</small></div><b class="num ${sgn(bal)}">${fmtDur(bal,true)}</b></div>
+ <div class="set"><div class="k">${t.vacDays}<small>${t.vacLeft(String(yr.vac).replace('.',lang()==='de'?',':'.'),st.vacYear)}</small></div><b class="num">${String(s.vac).replace('.',lang()==='de'?',':'.')}</b></div><div class="set"><div class="k">${t.sickDays}</div><b class="num">${s.sick}</b></div>
+ ${(()=>{_D=D;const y=+b.slice(0,4),cd=compDays(st,y);return otCard(a,b,'rep')+(cd.length?`<div class="set"><div class="k">${t.comp}<small>${cd.map(c=>dShort(c.k)+' '+esc(holName(c.c))).join(', ')}</small></div><b class="num" id="rcomp">${t.compLine(compTaken(st,y),cd.length,y)}</b></div>`:'');})()}
+ <div class="note">${t.otHelp}</div></div>
+ ${(()=>{const wc=warnCount(st,D,a,b,NOW());const l=Object.keys(wc).filter(x=>wc[x]);return l.length?`<div class="wbox" id="rwarn"><b>⚠ ${t.warnT}</b>${l.map(x=>`<div>• ${esc(wText(x))}: <b>${wc[x]}×</b></div>`).join('')}</div>`:'';})()}
+ ${pk.length&&!(pk.length===1&&!pk[0])?`<div class="card"><h3>${t.byProject}</h3>${pk.map(p=>`<div class="set"><div class="k">${p?esc(p):t.noProj}</div><b class="num">${fmtDur(P[p])}</b></div>`).join('')}</div>`:''}
+ <div class="card"><h3>${t.exportT}</h3>
+ <div class="row" style="margin:6px 0"><div class="sp b">${t.pdf}</div><button class="btn s" data-exp="pdf" data-how="save">${t.saveDl}</button><button class="btn s p" data-exp="pdf" data-how="share">${t.share}</button></div>
+ <div class="row" style="margin:6px 0"><div class="sp b">${t.csv}</div><button class="btn s" data-exp="csv" data-how="save">${t.saveDl}</button><button class="btn s p" data-exp="csv" data-how="share">${t.share}</button></div></div></div>`;}
+function b64utf8(s){return btoa(unescape(encodeURIComponent(s)));}
+function deliver(name,mime,b64,how){const t=T();window.__lastExport={name,mime,b64,how};
+ if(A&&A.saveFile){try{if(how==='share'){A.shareFile(name,mime,b64);toast(t.shared);}else{const p=A.saveFile(name,mime,b64);toast(p?t.saved(p):'⚠');}}catch(e){toast('⚠ '+e.message);}return;}
+ const bin=atob(b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+ const blob=new Blob([u],{type:mime});
+ // web app: Web Share API with files (iOS share sheet: "In Dateien sichern", Mail, AirDrop…); fallback = download.
+ // In the iOS home-screen app downloads are unreliable, so "save" also goes through the share sheet there.
+ if((how==='share'||(isIOS()&&standalone()))&&navigator.canShare){let f=null;try{f=new File([blob],name,{type:mime});}catch(e){}
+  if(f&&navigator.canShare({files:[f]})){window.__lastExport.via='share';navigator.share({files:[f],title:name}).then(()=>toast(t.shared)).catch(e=>{if(!e||e.name!=='AbortError')dl(blob,name);});return;}}
+ dl(blob,name);}
+function dl(blob,name){window.__lastExport&&(window.__lastExport.via='download');const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);toast(T().dlBrowser);}
+function doExport(kind,how){const [a,b]=period(),D=idx(),L=Lcore(),base=T().fileBase+'_'+a+'_'+b;
+ if(kind==='csv')deliver(base+'.csv','text/csv',b64utf8(csvExport(st,D,a,b,L,lang(),CX())),how);
+ else deliver(base+'.pdf','application/pdf',btoa(pdfReport(st,D,a,b,L,lang(),today(),CX())),how);}
+
+// ---------- SETTINGS ----------
+function vSet(){const t=T();const opt=(v,cur,l)=>`<option value="${v}" ${String(cur)===String(v)?'selected':''}>${esc(l)}</option>`;const li=lang()==='de'?1:2;
+ return `<div class="top"><h1>${t.tabs[3]}</h1></div><div class="wrap">
+ <div class="card"><h3>${t.sGeneral}</h3>
+ <div class="set"><div class="k">${t.lang}</div><div class="seg" style="width:210px">${[['',t.auto],['de','DE'],['en','EN']].map(([v,l])=>`<button data-k="lang" data-v="${v}" class="${(st.lang||'')===v?'on':''}">${l}</button>`).join('')}</div></div>
+ <div class="set"><div class="k">${t.theme}</div><div class="seg" style="width:210px">${[['auto',t.auto],['light',t.light],['dark',t.dark]].map(([v,l])=>`<button data-k="theme" data-v="${v}" class="${st.theme===v?'on':''}">${l}</button>`).join('')}</div></div>
+ <div class="set"><div class="k">${t.name}</div><input type="text" class="s" data-in="name" value="${esc(st.name)}" style="width:170px"></div></div>
+ <div class="card"><h3>${t.law}</h3>
+ <div class="set" style="flex-wrap:wrap"><div class="k">${t.law}<small>${t.lawHelp}</small></div><div class="seg" style="width:100%">${[['lu',t.lawLu],['de',t.lawDe]].map(([v,l])=>`<button data-k="law" data-v="${v}" class="${st.law===v?'on':''}">${l}</button>`).join('')}</div></div>
+ <div class="set"><div class="k">${t.dayNorm}</div><input type="text" inputmode="decimal" class="s" data-in="dayNorm" value="${hh(st.dayNorm).slice(0,-2)}"></div>
+ <div class="set"><div class="k">${t.maxDay}</div><input type="text" inputmode="decimal" class="s" data-in="maxDay" value="${hh(st.maxDay).slice(0,-2)}"></div>
+ <div class="set"><div class="k">${t.maxWeek}<small>${t.limitsHelp}</small></div><input type="text" inputmode="decimal" class="s" data-in="maxWeek" value="${hh(st.maxWeek).slice(0,-2)}"></div>
+ ${st.region==='LU'?`<div class="set" style="flex-wrap:wrap"><div class="k">${t.compRule}<small>${t.compHelp}</small></div><select data-in="compRule" style="width:100%">${opt('all',st.compRule,t.compAll)}${opt('sun',st.compRule,t.compSun)}${opt('off',st.compRule,t.compOff)}</select></div>`:''}</div>
+ <div class="card"><h3>${t.sWork}</h3>
+ <div class="set"><div class="k">${t.weekly}</div><input type="text" inputmode="decimal" class="s" step="0.5" min="0" max="80" data-in="weekH" value="${String(st.weekMin/60).replace('.',lang()==='de'?',':'.')}"></div>
+ <div class="set" style="flex-wrap:wrap"><div class="k">${t.workdays}</div><div class="days7">${[1,2,3,4,5,6,0].map(d=>`<button data-wd="${d}" class="${st.workdays[d]?'on':''}">${t.wd[d]}</button>`).join('')}</div></div>
+ <div style="padding:8px 0;border-top:1px solid var(--line)"><div class="sm mut" style="margin-bottom:6px">${t.perDay}</div><div class="pd">${[1,2,3,4,5,6,0].map(d=>`<span>${t.wd[d]}</span>`).join('')}${[1,2,3,4,5,6,0].map(d=>`<input type="text" inputmode="decimal" data-pd="${d}" value="${st.perDay[d]==null?'':fmtDur(st.perDay[d])}" placeholder="${fmtDur(baseTarget(Object.assign({},st,{perDay:[null,null,null,null,null,null,null]}),dayOfWeekKey(d)))}">`).join('')}</div></div>
+ <div class="set" style="flex-wrap:wrap"><div class="k">${t.region}<small>${t.regionHelp}</small></div><select data-in="region" style="width:100%">${opt('LU',st.region,REGIONS[0][li])}<optgroup label="${t.lawDe}">${REGIONS.filter(r=>r[0].startsWith('DE')).map(r=>opt(r[0],st.region,r[li])).join('')}</optgroup>${opt('none',st.region,REGIONS[REGIONS.length-1][li])}</select></div>
+ <div class="set" style="flex-wrap:wrap"><div class="k">${t.brkRule}<small>${t.brkHelp}</small></div><select data-in="breakRule" style="width:100%">${opt('lu',st.breakRule,t.brkLu)}${opt('de',st.breakRule,t.brkDe)}${opt('custom',st.breakRule,t.brkCustom)}${opt('none',st.breakRule,t.brkNone)}</select>
+ ${st.breakRule==='lu'?`<div class="note">${t.luHelp}</div><div class="set" style="width:100%"><div class="k">${t.luBrk}</div><input type="text" inputmode="numeric" class="s" data-in="luBrk" value="${st.luBrk}"></div>`:''}
+ ${st.breakRule==='custom'?`<div class="two" style="width:100%"><div class="fld"><label>${t.brkAfter}</label><input type="text" inputmode="decimal" class="s" step="0.25" data-in="brkT" value="${st.brkT/60}"></div><div class="fld"><label>${t.brkMin}</label><input type="number" step="5" data-in="brkM" value="${st.brkM}"></div></div>`:''}</div>
+ <div class="set" style="flex-wrap:wrap"><div class="k">${t.night}</div><div class="seg" style="width:100%">${[['start',t.nightStart],['split',t.nightSplit]].map(([v,l])=>`<button data-k="night" data-v="${v}" class="${st.night===v?'on':''}">${l}</button>`).join('')}</div></div>
+ <div class="set"><div class="k">${t.startBal}</div><input type="text" class="s" data-in="startBal" value="${fmtDur(st.startBal,true)}"></div>
+ <div class="set"><div class="k">${t.trackFrom}</div><input type="date" data-in="trackFrom" value="${st.trackFrom||firstDay(st,today())}" style="width:150px"></div>
+ <div class="set"><div class="k">${t.vacYear}</div><input type="text" inputmode="decimal" class="s" min="0" max="60" step="0.5" data-in="vacYear" value="${st.vacYear}"></div></div>
+ <div class="card"><h3>${t.projects}</h3><div class="chips">${st.projects.map((p,i)=>`<span class="chip">${esc(p)} <button data-delproj="${i}" style="border:none;background:none;padding:0 0 0 4px;color:var(--mut)">✕</button></span>`).join('')}</div>
+ <div class="row" style="margin-top:8px"><input type="text" id="np" placeholder="${t.addProj}"><button class="btn" data-act="addproj">${t.add}</button></div></div>
+ ${PWA?`<div class="card" id="remcard"><h3>${t.sRemind}</h3><div class="note">${t.remindPwa}</div></div>`:`<div class="card"><h3>${t.sRemind}</h3><div class="set"><div class="k">${t.remind}<small>${t.remindHelp}${A&&A.setReminder?'':' (Android)'}</small></div><input type="checkbox" class="sw" data-chk="remind" ${st.remind?'checked':''}></div>
+ <div class="set"><div class="k">${t.remindH}</div><input type="text" inputmode="decimal" class="s" min="1" max="20" step="0.5" data-in="remindH" value="${st.remindH}"></div></div>`}
+ <div class="card"><h3>${t.sData}</h3><div style="display:grid;gap:8px"><div class="row"><button class="btn sp" data-act="backup" data-how="save">${t.backup}</button><button class="btn p" data-act="backup" data-how="share">${t.share}</button></div>
+ <button class="btn" data-act="restore">${t.restore}</button><button class="btn d" data-act="wipe">${t.wipe}</button></div></div>
+ <div class="card"><h3>${t.about}</h3><div class="sm">${t.aboutT}</div><div class="note">Stempelfix ${APPVER} · ${PWA?'iPhone/Web-App (PWA)':'com.pixelscallywag.stempelfix'}</div>${PWA&&!standalone()?`<div class="note">${t.pwaInstall}</div>`:''}</div></div>`;}
+function dayOfWeekKey(d){let k=today();while(dow(k)!==d)k=addDays(k,1);return k;}
+const num=v=>parseFloat(String(v).replace(',','.'));
+function setInput(el){const k=el.dataset.in,v=el.value;
+ if(k==='weekH')st.weekMin=Math.max(0,Math.round((parseFloat(String(v).replace(',','.'))||0)*60));
+ else if(k==='brkT')st.brkT=Math.round((num(v)||6)*60);else if(k==='brkM')st.brkM=Math.max(0,parseInt(v)||0);
+ else if(k==='startBal')st.startBal=parseDur(v);else if(k==='trackFrom')st.trackFrom=v||null;
+ else if(k==='vacYear')st.vacYear=num(v)||0;
+ else if(k==='dayNorm'||k==='maxDay'||k==='maxWeek'){const x=num(v);if(x>0)st[k]=Math.round(x*60);}
+ else if(k==='luBrk')st.luBrk=Math.max(0,Math.min(120,parseInt(v)||0));else if(k==='remindH'){st.remindH=Math.max(1,num(v)||10);const r=running();if(r)schedRem(r);}
+ else st[k]=v;save();}
+
+// ---------- ENTRY EDITOR ----------
+let ed=null;
+function openEditor(id,day){const t=T();const e=id?st.entries.find(x=>x.id===id):null;const k=day||today();
+ const s0=e?e.s:dayStart(k)+8*HOUR,e0=e?e.e:(dayStart(k)+16.5*HOUR);
+ ed={id:e?e.id:null,run:!!(e&&e.e==null),date:dkey(s0),start:fmtHM(s0),end:e0==null?'':fmtHM(e0),br:e?(e.br||[]).map(b=>({s:fmtHM(b.s),e:b.e==null?'':fmtHM(b.e)})):(e?[]:[{s:'12:00',e:'12:30'}]),p:e?e.p||'':st.lastProj||'',n:e?e.n||'':''};
+ drawEditor();$('modal').classList.add('open');}
+function drawEditor(err){const t=T();const nd=ed.end&&ed.end<=ed.start;
+ $('sheet').innerHTML=`<div class="row"><h2 class="sp">${ed.id?t.editEntry:t.addEntry}</h2><button class="ib" data-act="close">${IC.x}</button></div>
+ <div class="fld"><label>${t.date}</label><input type="date" id="ed_d" value="${ed.date}"></div>
+ <div class="two"><div class="fld"><label>${t.start}</label><input type="time" id="ed_s" value="${ed.start}"></div><div class="fld"><label>${t.end} ${nd?'<span class="tag">'+t.nextDay+'</span>':''}${ed.run?' <span class="tag">'+t.running+'</span>':''}</label><input type="time" id="ed_e" value="${ed.end}"></div></div>
+ <div class="fld"><label>${t.breaks}</label>${ed.br.map((b,i)=>`<div class="brow"><input type="time" data-bs="${i}" value="${b.s}"><input type="time" data-be="${i}" value="${b.e}"><button class="ib" data-delbr="${i}">${IC.x}</button></div>`).join('')}
+ <button class="btn s" data-act="addbr" style="align-self:flex-start">+ ${t.addBreak}</button></div>
+ <div class="fld"><label>${t.project}</label><input type="text" id="ed_p" list="projlist" value="${esc(ed.p)}"><datalist id="projlist">${[...new Set(st.projects.concat(st.entries.map(e=>e.p).filter(Boolean)))].map(p=>`<option value="${esc(p)}">`).join('')}</datalist></div>
+ <div class="fld"><label>${t.note}</label><textarea id="ed_n">${esc(ed.n)}</textarea></div>
+ <div class="err" id="ed_err">${err||''}</div>
+ <div class="row">${ed.id?`<button class="btn d" data-act="edel">${t.del}</button>`:''}<div class="sp"></div><button class="btn" data-act="close">${t.cancel}</button><button class="btn p" data-act="esave">${t.save}</button></div>`;}
+function readEditor(){ed.date=$('ed_d').value;ed.start=$('ed_s').value;ed.end=$('ed_e').value;ed.p=$('ed_p').value.trim();ed.n=$('ed_n').value.trim();
+ ed.br=ed.br.map((b,i)=>({s:document.querySelector(`[data-bs="${i}"]`).value,e:document.querySelector(`[data-be="${i}"]`).value}));}
+function atTime(date,hm,notBefore){if(!hm)return null;const[h,m]=hm.split(':').map(Number);const d=kdate(date);d.setHours(h,m,0,0);let v=d.getTime();
+ if(notBefore!=null)while(v<notBefore){d.setDate(d.getDate()+1);v=d.getTime();}return v;}
+function saveEditor(){const t=T();readEditor();if(!ed.date||!ed.start)return drawEditor(t.errEnd);
+ const s=atTime(ed.date,ed.start);let e=ed.end?atTime(ed.date,ed.end,s+1):null;
+ if(e==null&&!ed.run){const other=running();if(other&&other.id!==ed.id)return drawEditor(t.errRun);}
+ if(e!=null&&(e<=s||ed.end===ed.start))return drawEditor(t.errEnd);if(e!=null&&e-s>24*HOUR)return drawEditor(t.errLong);
+ const lim=e==null?NOW():e;if(e==null&&s>NOW())return drawEditor(t.errEnd);
+ const br=[];for(const b of ed.br){if(!b.s)continue;const bs=atTime(ed.date,b.s,s);const be=b.e?atTime(ed.date,b.e,bs+1):null;
+  if(bs<s||bs>lim||(be!=null&&be>lim)||(be==null&&e!=null))return drawEditor(t.errBrk);br.push({s:bs,e:be});}
+ br.sort((a,b)=>a.s-b.s);for(let i=1;i<br.length;i++)if(br[i-1].e==null||br[i].s<br[i-1].e)return drawEditor(t.errBrk);
+ for(const o of st.entries){if(o.id===ed.id)continue;const oe=o.e==null?NOW():o.e;if(s<oe&&(e==null?NOW():e)>o.s)return drawEditor(t.errOverlap);}
+ const obj={id:ed.id||uid(),s,e,br,p:ed.p,n:ed.n};
+ if(ed.id){const i=st.entries.findIndex(x=>x.id===ed.id);st.entries[i]=obj;}else st.entries.push(obj);
+ st.entries.sort((a,b)=>a.s-b.s);if(ed.p&&!st.projects.includes(ed.p))st.projects.push(ed.p);if(e==null)schedRem(obj);else if(ed.run)cancelRem();
+ save();closeModal();render();}
+function closeModal(){$('modal').classList.remove('open');ed=null;}
+function confirmBox(msg,yes){$('sheet').innerHTML=`<h2>${esc(msg)}</h2><div class="row" style="margin-top:14px"><div class="sp"></div><button class="btn" data-act="close">${T().no}</button><button class="btn p" id="cyes">${T().yes}</button></div>`;
+ $('modal').classList.add('open');$('cyes').onclick=()=>{closeModal();yes();};}
+
+// ---------- backup / restore ----------
+function backup(how){const d=new Date(NOW());deliver('Stempelfix-Backup_'+dkey(d)+'.json','application/json',b64utf8(JSON.stringify({app:'stempelfix',format:1,exported:d.toISOString(),data:st},null,1)),how);}
+function restoreText(txt){const t=T();let o;try{o=JSON.parse(txt);}catch(e){toast(t.badFile);return false;}
+ if(!o||o.app!=='stempelfix'||!o.data||!Array.isArray(o.data.entries)){toast(t.badFile);return false;}
+ confirmBox(t.restoreQ,()=>{st=Object.assign(DEF(),o.data);st.entries=st.entries.filter(e=>typeof e.s==='number').map(e=>({id:e.id||uid(),s:e.s,e:e.e==null?null:e.e,br:Array.isArray(e.br)?e.br:[],p:e.p||'',n:e.n||''}));
+  save();const r=running();if(r)schedRem(r);else cancelRem();render();toast(t.restored(st.entries.length));});return true;}
+$('file').onchange=ev=>{const f=ev.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>restoreText(String(r.result));r.readAsText(f);ev.target.value='';};
+
+// ---------- events ----------
+document.addEventListener('click',ev=>{const el=ev.target.closest('[data-tab],[data-act],[data-hmode],[data-day],[data-edit],[data-dtype],[data-rp],[data-exp],[data-k],[data-wd],[data-proj],[data-delproj],[data-delbr]');if(!el)return;
+ const d=el.dataset,t=T();
+ if(d.tab){tab=d.tab;window.scrollTo(0,0);render();return;}
+ if(d.edit){openEditor(d.edit);return;}
+ if(d.delbr!==undefined){readEditor();ed.br.splice(+d.delbr,1);drawEditor();return;}
+ if(d.act){switch(d.act){case 'clock':clockToggle();break;case 'brk':breakToggle();break;case 'add':openEditor(null,d.day);break;case 'gohist':tab='hist';hmode='month';hk=today();render();break;
+  case 'prev':case 'next':{const s=d.act==='prev'?-1:1;if(hmode==='day')hk=addDays(hk,s);else if(hmode==='week')hk=addDays(hk,7*s);else{const x=kdate(hk);hk=dkey(new Date(x.getFullYear(),x.getMonth()+s,1));}render();break;}
+  case 'close':closeModal();break;case 'esave':saveEditor();break;case 'addbr':readEditor();ed.br.push({s:'',e:''});drawEditor();break;
+  case 'edel':{const id=ed.id;confirmBox(t.delQ,()=>{const e=st.entries.find(x=>x.id===id);if(e&&e.e==null)cancelRem();st.entries=st.entries.filter(x=>x.id!==id);save();render();});break;}
+  case 'addproj':{const v=$('np').value.trim();if(v&&!st.projects.includes(v)){st.projects.push(v);save();render();}break;}
+  case 'backup':backup(d.how);break;case 'restore':$('file').click();break;
+  case 'wipe':confirmBox(t.wipeQ,()=>{cancelRem();const l=st.lang;st=DEF();st.lang=l;save();render();toast(t.wiped);});break;}return;}
+ if(d.hmode){hmode=d.hmode;render();return;}
+ if(d.dtype){if(d.dtype==='work')delete st.days[hk];else st.days[hk]=d.dtype;save();render();return;}
+ if(d.day&&tab==='hist'){hk=d.day;hmode='day';render();return;}
+ if(d.rp){rp=d.rp;render();return;}
+ if(d.exp){doExport(d.exp,d.how);return;}
+ if(d.k==='law'){st.law=d.v;Object.assign(st,LAW[d.v]);save();render();toast(t.lawApplied(d.v));return;}
+ if(d.k){st[d.k]=d.v===''?null:d.v;save();render();return;}
+ if(d.wd!==undefined){st.workdays[+d.wd]=!st.workdays[+d.wd];save();render();return;}
+ if(d.proj!==undefined){const r=running();st.lastProj=d.proj;if(r)r.p=d.proj;save();render();return;}
+ if(d.delproj!==undefined){st.projects.splice(+d.delproj,1);save();render();return;}});
+$('fab').onclick=()=>openEditor(null,hmode==='day'?hk:today());
+$('modal').addEventListener('click',ev=>{if(ev.target.id==='modal')closeModal();});
+document.addEventListener('change',ev=>{const el=ev.target;
+ if(el.dataset.in){setInput(el);if(['region','breakRule','weekH','startBal','trackFrom','dayNorm','maxDay','maxWeek','luBrk','compRule'].includes(el.dataset.in))render();return;}
+ if(el.dataset.pd!==undefined){const v=el.value.trim();st.perDay[+el.dataset.pd]=v===''?null:Math.max(0,parseDur(v));save();render();return;}
+ if(el.dataset.chk){st[el.dataset.chk]=el.checked;save();const r=running();if(el.dataset.chk==='remind'){if(el.checked){try{A&&A.askNotif&&A.askNotif();}catch(x){}if(r)schedRem(r);}else cancelRem();}return;}
+ if(el.id==='rf'){rFrom=el.value;render();}if(el.id==='rt'){rTo=el.value;render();}
+ if(el.id==='ed_s'||el.id==='ed_e'){readEditor();drawEditor();}});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>applyTheme());
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)render();});
+window.__back=()=>{if($('modal').classList.contains('open')){closeModal();return true;}if(tab!=='today'){tab='today';render();return true;}return false;};
+window.__restoreText=restoreText;
+// ---------- splash ----------
+(function(){const c=$('sc'),x=c.getContext('2d');$('spt').textContent=T().presents;
+ const P=['..11111111..','.1111111111.','111111111111','11..1111..11','11..1111..11','111111111111','.11111..1111','..11111111..','..1.1.1.1.1.','..11111111..'];
+ x.fillStyle='#14121c';x.fillRect(0,0,96,40);P.forEach((r,j)=>[...r].forEach((ch,i)=>{if(ch!=='1')return;x.fillStyle='#f2ecd8';x.fillRect(36+i*2,10+j*2,2,2);}));
+ x.fillStyle='#ffcc33';x.fillRect(30,6,36,3);x.fillRect(46,2,4,5);
+ const s=$('splash');const end=()=>{s.style.opacity=0;s.style.pointerEvents='none';setTimeout(()=>s.remove(),360);};const tm=setTimeout(end,1200);s.onclick=()=>{clearTimeout(tm);end();};})();
+{const r=running();if(r)schedRem(r);}
+render();
+if(PWA){let had=false;try{had=!!localStorage.getItem(KEY);}catch(e){}
+ IDB.get().then(v=>{if(!had&&v){try{localStorage.setItem(KEY,v);}catch(e){}load();render();toast(T().idbRestored);}else if(had)IDB.put(JSON.stringify(st));});
+ try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist();}catch(e){}}
+window.__sf={get st(){return st;},set st(v){st=v;},save,load,render,idx,dayInfo,sumRange,balance,holidays,easter,buildIndex,autoDeduct,csvExport,pdfReport,Lcore,lang,
+ clockToggle,breakToggle,openEditor,saveEditor,restoreText,doExport,period,setTab:x=>{tab=x;render();},setH:(m,k)=>{tab='hist';hmode=m;hk=k;render();},setRp:(p,a,b)=>{rp=p;rFrom=a;rTo=b;render();},projectTotals,targetOf,Monetization,overtime,dayWarn,weekWarn,warnCount,compDays,compTaken,restBefore,PWA,IDB};
+
+</script></body></html>

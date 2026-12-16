@@ -1,0 +1,141 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Hissfix"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Hissfix</title>
+<style>
+:root{--bg:#f6f7f9;--fg:#15181d;--mut:#6b7280;--card:#fff;--line:#e3e6ea;--acc:#2563eb;--star:#f5b301}
+@media (prefers-color-scheme:dark){:root{--bg:#111317;--fg:#eef0f3;--mut:#9aa1ac;--card:#1b1e24;--line:#2a2f37;--acc:#60a5fa}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font:15px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+#top{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 12px 0;padding-top:max(10px,env(safe-area-inset-top))}
+.row{display:flex;gap:8px;align-items:center}
+h1{font-size:20px;margin:0;flex:1;font-weight:700;letter-spacing:.2px}
+.ib{width:40px;height:40px;border-radius:20px;display:grid;place-items:center}
+.ib:active{background:var(--line)} .ib svg{width:22px;height:22px;fill:currentColor}
+#q{flex:1;height:42px;border:1px solid var(--line);border-radius:21px;padding:0 16px;background:var(--card);color:var(--fg);font:inherit;outline:none}
+#q:focus{border-color:var(--acc)}
+#tabs{display:flex;gap:6px;padding:10px 0;overflow-x:auto}
+.tab{padding:7px 14px;border-radius:18px;border:1px solid var(--line);white-space:nowrap;color:var(--mut)}
+.tab.on{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+#list{padding:4px 12px 24px;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+#list.lst{grid-template-columns:1fr;gap:0}
+.it{position:relative;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;text-align:left;padding:0;display:flex;flex-direction:column}
+.it .fl{aspect-ratio:3/2;display:grid;place-items:center;padding:10px;background:var(--bg)}
+.it img{max-width:100%;max-height:100%;box-shadow:0 0 0 1px rgba(0,0,0,.08)}
+.it .nm{padding:8px 34px 9px 10px;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.it .st{position:absolute;right:2px;bottom:0;width:34px;height:36px;display:grid;place-items:center;color:var(--line)}
+.it .st svg{width:20px;height:20px;fill:currentColor}.it .st.on{color:var(--star)}
+.lst .it{flex-direction:row;align-items:center;border-radius:0;border-width:0 0 1px;background:transparent}
+.lst .it .fl{width:64px;aspect-ratio:3/2;padding:6px;background:transparent}
+.lst .it .nm{flex:1;font-size:15px}.lst .it .st{position:static}
+.code{color:var(--mut);font-size:12px;margin-left:6px}
+#empty{display:none;text-align:center;color:var(--mut);padding:50px 20px}
+#view{position:fixed;inset:0;background:#000;z-index:20;display:none;overflow:hidden}
+#view img{position:absolute;left:50%;top:50%;transform-origin:50% 50%}
+#hint{position:absolute;left:0;right:0;bottom:22px;text-align:center;color:#fff;font-size:13px;opacity:0;transition:opacity .4s;pointer-events:none;text-shadow:0 1px 3px #000}
+#hint span{background:rgba(0,0,0,.45);padding:6px 12px;border-radius:14px}
+#sheet{position:fixed;inset:0;z-index:15;background:rgba(0,0,0,.35);display:none;align-items:flex-end;justify-content:center}
+#sheet .pan{background:var(--card);width:100%;max-width:520px;border-radius:18px 18px 0 0;padding:14px 18px 22px;max-height:90%;overflow:auto}
+.set{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line);gap:12px}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;flex-shrink:0}
+.seg button{padding:7px 11px;font-size:13px}.seg button.on{background:var(--acc);color:#fff}
+.lic{font-size:12px;color:var(--mut);margin-top:14px}
+#splash{position:fixed;inset:0;z-index:50;background:#14121c;display:grid;place-items:center;transition:opacity .35s}
+#splash canvas{width:min(70vw,360px);image-rendering:pixelated}
+#splash div{color:#cfc8e8;text-align:center;font:600 13px system-ui;letter-spacing:3px;margin-top:14px;text-transform:uppercase}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:8px 14px;border-radius:16px;font-size:13px;opacity:0;transition:opacity .3s;z-index:30;pointer-events:none}
+</style></head><body>
+<div id="splash"><div><canvas id="sc" width="96" height="40"></canvas><div style="font:800 26px system-ui;letter-spacing:4px;color:#ffcc33;margin-top:6px">PIXEL SCALLYWAG</div><div id="spt">presents</div></div></div>
+<div id="top">
+ <div class="row"><h1 id="ttl">Hissfix</h1>
+  <button class="ib" id="bView" aria-label="view"></button>
+  <button class="ib" id="bSet" aria-label="settings"><svg viewBox="0 0 24 24"><path d="M19.4 13a7.5 7.5 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.6 7.6 0 0 0-1.7-1L15 3h-4l-.4 2.7a7.6 7.6 0 0 0-1.7 1l-2.5-1-2 3.5L6.5 11a7.5 7.5 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.6 7.6 0 0 0 1.7 1L11 21h4l.4-2.7a7.6 7.6 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></svg></button></div>
+ <div class="row" style="margin-top:8px"><input id="q" type="search" autocomplete="off" spellcheck="false"></div>
+ <div id="tabs"></div>
+</div>
+<div id="list"></div><div id="empty"></div>
+<div id="view"><img id="vimg" alt=""><div id="hint"><span id="hintt"></span></div></div>
+<div id="sheet"><div class="pan" id="pan"></div></div>
+<div id="toast"></div>
+<script>
+"use strict";
+const DATA=[["ad","Andorra","Andorra"],["ae","Vereinigte Arabische Emirate","United Arab Emirates"],["af","Afghanistan","Afghanistan"],["ag","Antigua und Barbuda","Antigua & Barbuda"],["ai","Anguilla","Anguilla"],["al","Albanien","Albania"],["am","Armenien","Armenia"],["an","Niederländische Antillen","Netherlands Antilles"],["ao","Angola","Angola"],["aq","Antarktis","Antarctica"],["ar","Argentinien","Argentina"],["as","Amerikanisch-Samoa","American Samoa"],["at","Österreich","Austria"],["au","Australien","Australia"],["aw","Aruba","Aruba"],["ax","Ålandinseln","Åland Islands"],["az","Aserbaidschan","Azerbaijan"],["ba","Bosnien und Herzegowina","Bosnia & Herzegovina"],["bb","Barbados","Barbados"],["bd","Bangladesch","Bangladesh"],["be","Belgien","Belgium"],["bf","Burkina Faso","Burkina Faso"],["bg","Bulgarien","Bulgaria"],["bh","Bahrain","Bahrain"],["bi","Burundi","Burundi"],["bj","Benin","Benin"],["bl","St. Barthélemy","St. Barthélemy"],["bm","Bermuda","Bermuda"],["bn","Brunei Darussalam","Brunei"],["bo","Bolivien","Bolivia"],["bq","Karibische Niederlande","Caribbean Netherlands"],["br","Brasilien","Brazil"],["bs","Bahamas","Bahamas"],["bt","Bhutan","Bhutan"],["bv","Bouvetinsel","Bouvet Island"],["bw","Botsuana","Botswana"],["by","Belarus","Belarus"],["bz","Belize","Belize"],["ca","Kanada","Canada"],["cc","Kokosinseln","Cocos (Keeling) Islands"],["cd","Kongo-Kinshasa","Congo - Kinshasa"],["cf","Zentralafrikanische Republik","Central African Republic"],["cg","Kongo-Brazzaville","Congo - Brazzaville"],["ch","Schweiz","Switzerland"],["ci","Côte d’Ivoire","Côte d’Ivoire"],["ck","Cookinseln","Cook Islands"],["cl","Chile","Chile"],["cm","Kamerun","Cameroon"],["cn","China","China"],["co","Kolumbien","Colombia"],["cr","Costa Rica","Costa Rica"],["cu","Kuba","Cuba"],["cv","Cabo Verde","Cape Verde"],["cw","Curaçao","Curaçao"],["cx","Weihnachtsinsel","Christmas Island"],["cy","Zypern","Cyprus"],["cz","Tschechien","Czechia"],["de","Deutschland","Germany"],["dj","Dschibuti","Djibouti"],["dk","Dänemark","Denmark"],["dm","Dominica","Dominica"],["do","Dominikanische Republik","Dominican Republic"],["dz","Algerien","Algeria"],["ec","Ecuador","Ecuador"],["ee","Estland","Estonia"],["eg","Ägypten","Egypt"],["eh","Westsahara","Western Sahara"],["er","Eritrea","Eritrea"],["es","Spanien","Spain"],["et","Äthiopien","Ethiopia"],["eu","Europäische Union","European Union"],["fi","Finnland","Finland"],["fj","Fidschi","Fiji"],["fk","Falklandinseln","Falkland Islands"],["fm","Mikronesien","Micronesia"],["fo","Färöer","Faroe Islands"],["fr","Frankreich","France"],["ga","Gabun","Gabon"],["gb-eng","England","England"],["gb-nir","Nordirland","Northern Ireland"],["gb-sct","Schottland","Scotland"],["gb-wls","Wales","Wales"],["gb","Vereinigtes Königreich","United Kingdom"],["gd","Grenada","Grenada"],["ge","Georgien","Georgia"],["gf","Französisch-Guayana","French Guiana"],["gg","Guernsey","Guernsey"],["gh","Ghana","Ghana"],["gi","Gibraltar","Gibraltar"],["gl","Grönland","Greenland"],["gm","Gambia","Gambia"],["gn","Guinea","Guinea"],["gp","Guadeloupe","Guadeloupe"],["gq","Äquatorialguinea","Equatorial Guinea"],["gr","Griechenland","Greece"],["gs","Südgeorgien und die Südlichen Sandwichinseln","South Georgia & South Sandwich Islands"],["gt","Guatemala","Guatemala"],["gu","Guam","Guam"],["gw","Guinea-Bissau","Guinea-Bissau"],["gy","Guyana","Guyana"],["hk","Sonderverwaltungsregion Hongkong","Hong Kong SAR China"],["hm","Heard und McDonaldinseln","Heard & McDonald Islands"],["hn","Honduras","Honduras"],["hr","Kroatien","Croatia"],["ht","Haiti","Haiti"],["hu","Ungarn","Hungary"],["id","Indonesien","Indonesia"],["ie","Irland","Ireland"],["il","Israel","Israel"],["im","Isle of Man","Isle of Man"],["in","Indien","India"],["io","Britisches Territorium im Indischen Ozean","British Indian Ocean Territory"],["iq","Irak","Iraq"],["ir","Iran","Iran"],["is","Island","Iceland"],["it","Italien","Italy"],["je","Jersey","Jersey"],["jm","Jamaika","Jamaica"],["jo","Jordanien","Jordan"],["jp","Japan","Japan"],["ke","Kenia","Kenya"],["kg","Kirgisistan","Kyrgyzstan"],["kh","Kambodscha","Cambodia"],["ki","Kiribati","Kiribati"],["km","Komoren","Comoros"],["kn","St. Kitts und Nevis","St. Kitts & Nevis"],["kp","Nordkorea","North Korea"],["kr","Südkorea","South Korea"],["kw","Kuwait","Kuwait"],["ky","Kaimaninseln","Cayman Islands"],["kz","Kasachstan","Kazakhstan"],["la","Laos","Laos"],["lb","Libanon","Lebanon"],["lc","St. Lucia","St. Lucia"],["li","Liechtenstein","Liechtenstein"],["lk","Sri Lanka","Sri Lanka"],["lr","Liberia","Liberia"],["ls","Lesotho","Lesotho"],["lt","Litauen","Lithuania"],["lu","Luxemburg","Luxembourg"],["lv","Lettland","Latvia"],["ly","Libyen","Libya"],["ma","Marokko","Morocco"],["mc","Monaco","Monaco"],["md","Republik Moldau","Moldova"],["me","Montenegro","Montenegro"],["mf","St. Martin","St. Martin"],["mg","Madagaskar","Madagascar"],["mh","Marshallinseln","Marshall Islands"],["mk","Nordmazedonien","North Macedonia"],["ml","Mali","Mali"],["mm","Myanmar","Myanmar (Burma)"],["mn","Mongolei","Mongolia"],["mo","Sonderverwaltungsregion Macau","Macao SAR China"],["mp","Nördliche Marianen","Northern Mariana Islands"],["mq","Martinique","Martinique"],["mr","Mauretanien","Mauritania"],["ms","Montserrat","Montserrat"],["mt","Malta","Malta"],["mu","Mauritius","Mauritius"],["mv","Malediven","Maldives"],["mw","Malawi","Malawi"],["mx","Mexiko","Mexico"],["my","Malaysia","Malaysia"],["mz","Mosambik","Mozambique"],["na","Namibia","Namibia"],["nc","Neukaledonien","New Caledonia"],["ne","Niger","Niger"],["nf","Norfolkinsel","Norfolk Island"],["ng","Nigeria","Nigeria"],["ni","Nicaragua","Nicaragua"],["nl","Niederlande","Netherlands"],["no","Norwegen","Norway"],["np","Nepal","Nepal"],["nr","Nauru","Nauru"],["nu","Niue","Niue"],["nz","Neuseeland","New Zealand"],["om","Oman","Oman"],["pa","Panama","Panama"],["pe","Peru","Peru"],["pf","Französisch-Polynesien","French Polynesia"],["pg","Papua-Neuguinea","Papua New Guinea"],["ph","Philippinen","Philippines"],["pk","Pakistan","Pakistan"],["pl","Polen","Poland"],["pm","St. Pierre und Miquelon","St. Pierre & Miquelon"],["pn","Pitcairninseln","Pitcairn Islands"],["pr","Puerto Rico","Puerto Rico"],["ps","Palästinensische Autonomiegebiete","Palestinian Territories"],["pt","Portugal","Portugal"],["pw","Palau","Palau"],["py","Paraguay","Paraguay"],["qa","Katar","Qatar"],["re","Réunion","Réunion"],["ro","Rumänien","Romania"],["rs","Serbien","Serbia"],["ru","Russland","Russia"],["rw","Ruanda","Rwanda"],["sa","Saudi-Arabien","Saudi Arabia"],["sb","Salomonen","Solomon Islands"],["sc","Seychellen","Seychelles"],["sd","Sudan","Sudan"],["se","Schweden","Sweden"],["sg","Singapur","Singapore"],["sh","St. Helena","St. Helena"],["si","Slowenien","Slovenia"],["sj","Spitzbergen und Jan Mayen","Svalbard & Jan Mayen"],["sk","Slowakei","Slovakia"],["sl","Sierra Leone","Sierra Leone"],["sm","San Marino","San Marino"],["sn","Senegal","Senegal"],["so","Somalia","Somalia"],["sr","Suriname","Suriname"],["ss","Südsudan","South Sudan"],["st","São Tomé und Príncipe","São Tomé & Príncipe"],["sv","El Salvador","El Salvador"],["sx","Sint Maarten","Sint Maarten"],["sy","Syrien","Syria"],["sz","Eswatini","Eswatini"],["tc","Turks- und Caicosinseln","Turks & Caicos Islands"],["td","Tschad","Chad"],["tf","Französische Süd- und Antarktisgebiete","French Southern Territories"],["tg","Togo","Togo"],["th","Thailand","Thailand"],["tj","Tadschikistan","Tajikistan"],["tk","Tokelau","Tokelau"],["tl","Timor-Leste","Timor-Leste"],["tm","Turkmenistan","Turkmenistan"],["tn","Tunesien","Tunisia"],["to","Tonga","Tonga"],["tr","Türkei","Türkiye"],["tt","Trinidad und Tobago","Trinidad & Tobago"],["tv","Tuvalu","Tuvalu"],["tw","Taiwan","Taiwan"],["tz","Tansania","Tanzania"],["ua","Ukraine","Ukraine"],["ug","Uganda","Uganda"],["um","Amerikanische Überseeinseln","U.S. Outlying Islands"],["us","Vereinigte Staaten","United States"],["uy","Uruguay","Uruguay"],["uz","Usbekistan","Uzbekistan"],["va","Vatikanstadt","Vatican City"],["vc","St. Vincent und die Grenadinen","St. Vincent & Grenadines"],["ve","Venezuela","Venezuela"],["vg","Britische Jungferninseln","British Virgin Islands"],["vi","Amerikanische Jungferninseln","U.S. Virgin Islands"],["vn","Vietnam","Vietnam"],["vu","Vanuatu","Vanuatu"],["wf","Wallis und Futuna","Wallis & Futuna"],["ws","Samoa","Samoa"],["xk","Kosovo","Kosovo"],["ye","Jemen","Yemen"],["yt","Mayotte","Mayotte"],["za","Südafrika","South Africa"],["zm","Sambia","Zambia"],["zw","Simbabwe","Zimbabwe"]];
+const STAR='<svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z"/></svg>';
+const IC_GRID='<svg viewBox="0 0 24 24"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg>',IC_LIST='<svg viewBox="0 0 24 24"><path d="M3 5h18v2H3zM3 11h18v2H3zM3 17h18v2H3z"/></svg>';
+const S={de:{search:'Land suchen …',all:'Alle',fav:'Favoriten',rec:'Zuletzt',settings:'Einstellungen',lang:'Sprache',bright:'Maximale Helligkeit',fill:'Darstellung',fit:'Einpassen',cover:'Füllen',stretch:'Strecken',rot:'Automatisch drehen',rotH:'Flagge drehen, wenn das Gerät hochkant ist',on:'An',off:'Aus',close:'Schließen',noFav:'Noch keine Favoriten. Tippe auf den Stern bei einer Flagge.',noRec:'Noch keine Flaggen angesehen.',noRes:'Kein Land gefunden.',hint:'Tippen oder Zurück zum Schließen',favAdd:'Zu Favoriten hinzugefügt',favDel:'Aus Favoriten entfernt',view:'Ansicht',clearRec:'Verlauf löschen',cleared:'Verlauf gelöscht',fillH:'Einpassen = Balken, korrektes Seitenverhältnis · Füllen = ganzer Bildschirm, Ränder abgeschnitten · Strecken = verzerrt',lic:'Flaggen: „country-flags“ von Hampus Nilsson (Quelle: Wikimedia Commons), gemeinfrei (Public Domain). Länder-/Gebietsnamen: Unicode CLDR (Unicode-Lizenz). Hinweis: Hoheitszeichen können gesetzlichen Nutzungsbeschränkungen unterliegen. App by Pixel Scallywag.',presents:'präsentiert',flags:'Flaggen',app:'Hissfix'},
+ en:{search:'Search country …',all:'All',fav:'Favorites',rec:'Recent',settings:'Settings',lang:'Language',bright:'Maximum brightness',fill:'Display',fit:'Fit',cover:'Fill',stretch:'Stretch',rot:'Auto-rotate',rotH:'Rotate the flag when the device is upright',on:'On',off:'Off',close:'Close',noFav:'No favorites yet. Tap the star on a flag.',noRec:'No flags viewed yet.',noRes:'No country found.',hint:'Tap or Back to close',favAdd:'Added to favorites',favDel:'Removed from favorites',view:'View',clearRec:'Clear history',cleared:'History cleared',fillH:'Fit = letterbox, correct aspect ratio · Fill = whole screen, edges cropped · Stretch = distorted',lic:'Flags: "country-flags" by Hampus Nilsson (source: Wikimedia Commons), public domain. Country/territory names: Unicode CLDR (Unicode License). Note: national emblems may be subject to legal usage restrictions. App by Pixel Scallywag.',presents:'presents',flags:'Flags',app:'Hoistly'}};
+const KEY='hissfix.v1';
+let st={lang:null,fav:[],rec:[],bright:true,fill:'fit',rot:true,list:false,tab:'all'};
+try{Object.assign(st,JSON.parse(localStorage.getItem(KEY)||'{}'));}catch(e){}
+if(st.lang!=='de'&&st.lang!=='en')st.lang=(navigator.language||'en').toLowerCase().startsWith('de')?'de':'en';
+function save(){try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}}
+const tr=k=>S[st.lang][k];const $=id=>document.getElementById(id);
+const BY={};DATA.forEach(d=>BY[d[0]]=d);
+st.fav=st.fav.filter(c=>BY[c]);st.rec=st.rec.filter(c=>BY[c]);
+const nm=d=>st.lang==='de'?d[1]:d[2];
+const fold=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ß/g,'ss');
+let cur=null;
+function toast(m){const e=$('toast');e.textContent=m;e.style.opacity=1;clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.opacity=0,1400);}
+function items(){const q=fold($('q').value.trim());let a;
+ if(q)a=DATA.filter(d=>fold(d[1]).includes(q)||fold(d[2]).includes(q)||d[0]===q);
+ else if(st.tab==='fav')a=st.fav.map(c=>BY[c]);else if(st.tab==='rec')a=st.rec.map(c=>BY[c]);else a=DATA.slice();
+ if(q||st.tab!=='rec'){const col=new Intl.Collator(st.lang);a.sort((x,y)=>{if(q){const px=fold(nm(x)).startsWith(q),py=fold(nm(y)).startsWith(q);if(px!==py)return px?-1:1;}return col.compare(nm(x),nm(y));});}
+ return a;}
+function render(){document.documentElement.lang=st.lang;$('q').placeholder=tr('search');$('ttl').textContent=tr('app')+' · '+tr('flags');document.title=tr('app');
+ $('bView').innerHTML=st.list?IC_GRID:IC_LIST;
+ $('tabs').innerHTML=['all','fav','rec'].map(k=>`<button class="tab${st.tab===k&&!$('q').value?' on':''}" data-tab="${k}">${tr(k)}${k==='fav'&&st.fav.length?' · '+st.fav.length:''}</button>`).join('');
+ const a=items(),L=$('list');L.className=st.list?'lst':'';
+ L.innerHTML=a.map(d=>`<div class="it" role="button" data-c="${d[0]}"><div class="fl"><img loading="lazy" src="flags/${d[0]}.svg" alt=""></div><div class="nm">${nm(d)}<span class="code">${d[0].toUpperCase()}</span></div><button class="st${st.fav.includes(d[0])?' on':''}" data-star="${d[0]}" aria-label="fav">${STAR}</button></div>`).join('');
+ const em=$('empty');em.style.display=a.length?'none':'block';em.textContent=$('q').value?tr('noRes'):st.tab==='fav'?tr('noFav'):tr('noRec');}
+$('tabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(!b)return;st.tab=b.dataset.tab;$('q').value='';save();render();scrollTo(0,0);};
+$('q').oninput=()=>render();
+$('q').onkeydown=e=>{if(e.key==='Enter'){const a=items();if(a.length)openFlag(a[0][0]);$('q').blur();}};
+$('bView').onclick=()=>{st.list=!st.list;save();render();};
+$('list').onclick=e=>{const s=e.target.closest('[data-star]');if(s){toggleFav(s.dataset.star);return;}const i=e.target.closest('[data-c]');if(i)openFlag(i.dataset.c);};
+function toggleFav(c){const i=st.fav.indexOf(c);if(i>=0){st.fav.splice(i,1);toast(tr('favDel'));}else{st.fav.push(c);toast(tr('favAdd'));}save();const y=scrollY;render();scrollTo(0,y);}
+// ---- fullscreen view ----
+const NB=window.HissfixAndroid||null;let wake=null;
+function layout(){if(!cur)return;const im=$('vimg'),vw=innerWidth,vh=innerHeight;const ar=(im.naturalWidth&&im.naturalHeight)?im.naturalWidth/im.naturalHeight:1.5;
+ const rot=st.rot&&vh>vw*1.1&&ar>1.05;const W=rot?vh:vw,Hh=rot?vw:vh;let w,h;
+ if(st.fill==='stretch'){w=W;h=Hh;}else{const k=st.fill==='cover'?Math.max(W/ar,Hh)/Hh:Math.min(W/ar,Hh)/Hh;h=Hh*k;w=h*ar;if(st.fill==='fit'&&w>W){w=W;h=W/ar;}}
+ im.style.width=w+'px';im.style.height=h+'px';im.style.transform=`translate(-50%,-50%) rotate(${rot?90:0}deg)`;im.dataset.rot=rot?1:0;}
+function openFlag(c){cur=c;$('toast').style.opacity=0;const im=$('vimg');im.onload=layout;im.src='flags/'+c+'.svg';$('view').style.display='block';layout();
+ st.rec=[c].concat(st.rec.filter(x=>x!==c)).slice(0,24);save();
+ $('hintt').textContent=nm(BY[c])+' — '+tr('hint');const h=$('hint');h.style.opacity=1;clearTimeout(openFlag.t);openFlag.t=setTimeout(()=>h.style.opacity=0,1800);
+ if(NB)NB.enterFull(!!st.bright);else{try{document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen().catch(()=>{});}catch(e){}
+  try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(w=>wake=w).catch(()=>{});}catch(e){}}
+ history.pushState({v:1},'');}
+function closeFlag(fromPop){if(!cur)return false;cur=null;$('view').style.display='none';
+ if(NB)NB.exitFull();else{try{document.fullscreenElement&&document.exitFullscreen();}catch(e){}try{wake&&wake.release();}catch(e){}wake=null;}
+ if(!fromPop&&history.state&&history.state.v)history.back();if(st.tab==='rec')render();return true;}
+$('view').onclick=()=>closeFlag();
+addEventListener('resize',layout);
+addEventListener('popstate',()=>{closeFlag(true);closeSheet();});
+addEventListener('keydown',e=>{if(e.key==='Escape'||e.key==='Backspace'&&cur){if(!window.__back())0;}});
+// back for Android: returns true if handled
+window.__back=()=>{const sp=$('splash');if(sp&&sp.style.opacity!=='0'){sp.click();return true;}if(cur){closeFlag();return true;}if(sheetOpen){closeSheet();return true;}if($('q').value){$('q').value='';render();return true;}if(st.tab!=='all'){st.tab='all';save();render();scrollTo(0,0);return true;}return false;};
+// ---- settings ----
+let sheetOpen=false;
+function seg(key,opts){return `<div class="seg">${opts.map(([v,l])=>`<button data-k="${key}" data-v="${v}" class="${String(st[key])===String(v)?'on':''}">${l}</button>`).join('')}</div>`;}
+function drawSheet(){$('pan').innerHTML=`<div class="row"><h1>${tr('settings')}</h1><button class="ib" id="sx">✕</button></div>
+ <div class="set"><span>${tr('lang')}</span>${seg('lang',[['de','Deutsch'],['en','English']])}</div>
+ <div class="set"><span>${tr('bright')}</span>${seg('bright',[[true,tr('on')],[false,tr('off')]])}</div>
+ <div class="set" style="flex-wrap:wrap"><span>${tr('fill')}</span>${seg('fill',[['fit',tr('fit')],['cover',tr('cover')],['stretch',tr('stretch')]])}<div class="lic" style="margin:0;width:100%">${tr('fillH')}</div></div>
+ <div class="set" style="flex-wrap:wrap"><span>${tr('rot')}</span>${seg('rot',[[true,tr('on')],[false,tr('off')]])}<div class="lic" style="margin:0;width:100%">${tr('rotH')}</div></div>
+ <div class="set"><span></span><button class="tab" id="clr">${tr('clearRec')}</button></div>
+ <div class="lic">${tr('lic')}<br>${tr('app')} ${'1.2'}</div>`;}
+function openSheet(){sheetOpen=true;drawSheet();$('sheet').style.display='flex';history.pushState({v:2},'');}
+function closeSheet(){if(!sheetOpen)return;sheetOpen=false;$('sheet').style.display='none';if(history.state&&history.state.v===2)history.back();}
+$('bSet').onclick=openSheet;
+$('sheet').onclick=e=>{if(e.target.id==='sheet'||e.target.id==='sx'){closeSheet();return;}if(e.target.id==='clr'){st.rec=[];save();toast(tr('cleared'));render();return;}
+ const b=e.target.closest('[data-k]');if(!b)return;let v=b.dataset.v;if(v==='true')v=true;else if(v==='false')v=false;st[b.dataset.k]=v;save();drawSheet();render();};
+// ---- splash ----
+(function(){const c=$('sc'),x=c.getContext('2d');$('spt').textContent=tr('presents');
+ const P=['..11111111..','.1111111111.','111111111111','11..1111..11','11..1111..11','111111111111','.11111..1111','..11111111..','..1.1.1.1.1.','..11111111..'];
+ x.fillStyle='#14121c';x.fillRect(0,0,96,40);
+ P.forEach((r,j)=>[...r].forEach((ch,i)=>{if(ch!=='1')return;x.fillStyle='#f2ecd8';x.fillRect(36+i*2,10+j*2,2,2);}));
+ x.fillStyle='#ffcc33';x.fillRect(30,6,36,3);x.fillRect(46,2,4,5);
+ const s=$('splash');const end=()=>{s.style.opacity=0;setTimeout(()=>s.remove(),360);};const tm=setTimeout(end,1300);s.onclick=()=>{clearTimeout(tm);end();};})();
+render();
+window.__hf={st,DATA,openFlag,closeFlag,items,render};
+</script></body></html>

@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <base href="/pixelscallywag/eggclash/play/">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="description" content="Egg Clash – comic egg-tapping skill game by Pixel Scallywag.">
+  <meta name="theme-color" content="#1A1030">
+  <!-- iOS: add to home screen -->
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Egg Clash">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" href="favicon.png"/>
+  <title>Egg Clash</title>
+  <link rel="manifest" href="manifest.json">
+  <style>
+    html, body { margin:0; height:100%; background:#1A1030; overscroll-behavior:none; touch-action:manipulation; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
+    #boot { position:fixed; inset:0; display:flex; align-items:center; justify-content:center; flex-direction:column; color:#FFD23A; font:bold 20px sans-serif; }
+    #boot .egg { width:70px; height:90px; background:#FFF1D6; border:5px solid #22162B; border-radius:50% 50% 50% 50% / 60% 60% 40% 40%; animation:wob .6s ease-in-out infinite alternate; }
+    @keyframes wob { from { transform:rotate(-8deg) } to { transform:rotate(8deg) } }
+  </style>
+</head>
+<body>
+  <div id="boot"><div class="egg"></div><p>Egg Clash…</p></div>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function(){}); });
+    }
+    window.addEventListener('flutter-first-frame', function () { var b=document.getElementById('boot'); if (b) b.remove(); });
+  </script>
+  <script src="flutter_bootstrap.js" async></script>
+</body>
+</html>

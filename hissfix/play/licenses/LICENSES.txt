@@ -1,0 +1,15 @@
+Hissfix – Flaggen / Flags  ·  by Pixel Scallywag
+
+FLAG ARTWORK
+  Package: svg-country-flags 1.2.10 (https://github.com/hjnilsson/country-flags) by Hampus Nilsson.
+  License declared by the package: "PD" (public domain).
+  Upstream statement: "The source files were taken from Wikipedia and are not under copyright
+  protection since flags are effectively in public domain (there may be other restrictions on how
+  the flag can be used though)."
+  Note: some flags contain national coats of arms / emblems whose use may be restricted by
+  national law (non-copyright restrictions). This app only displays them.
+
+COUNTRY / TERRITORY NAMES
+  Generated at build time from Unicode CLDR data (via ICU Intl.DisplayNames),
+  Unicode License v3: https://www.unicode.org/license.txt
+  Custom names for England, Scotland, Wales, Northern Ireland, European Union, Netherlands Antilles.
