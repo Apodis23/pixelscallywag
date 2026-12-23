@@ -1,0 +1,17 @@
+{
+  "name": "RimReps – Wheelchair Fitness",
+  "short_name": "RimReps",
+  "description": "Wheelchair-exclusive strength, cardio, core & mobility training by Pixel Scallywag",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#1F172A",
+  "theme_color": "#FF6B2B",
+  "icons": [
+    {
+      "src": "icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

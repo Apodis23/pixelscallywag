@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+  <meta name="theme-color" content="#1F172A">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="RimReps">
+  <meta name="description" content="RimReps – Wheelchair Strength, Cardio & Mobility Training by Pixel Scallywag">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" href="icon.png">
+  <link rel="apple-touch-icon" href="icon.png">
+  <title>RimReps – Pixel Scallywag</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <canvas id="splash" aria-hidden="true"></canvas>
+
+  <div id="app" class="app-shell">
+    <header class="topbar">
+      <div class="brand-wrap">
+        <img src="icon.png" alt="RimReps" class="brand-icon">
+        <div>
+          <h1 class="brand-title">RimReps</h1>
+          <div class="brand-sub" data-i18n="tagline">Rollstuhl-Kraft &amp; Fitness</div>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button id="btn-sound-quick" class="icon-btn" type="button" aria-label="Sound">🔊</button>
+        <button id="btn-settings" class="icon-btn" type="button" aria-label="Settings">⚙️</button>
+      </div>
+    </header>
+
+    <main id="main-view" class="main-view" role="main"></main>
+
+    <nav class="tabbar" aria-label="Navigation">
+      <button class="tab-btn active" data-tab="home" type="button">
+        <span class="tab-ic">🏋️</span>
+        <span class="tab-lbl" data-i18n="nav_home">Training</span>
+      </button>
+      <button class="tab-btn" data-tab="builder" type="button">
+        <span class="tab-ic">⚡</span>
+        <span class="tab-lbl" data-i18n="nav_builder">Baukasten</span>
+      </button>
+      <button class="tab-btn" data-tab="library" type="button">
+        <span class="tab-ic">📖</span>
+        <span class="tab-lbl" data-i18n="nav_library">Übungen</span>
+      </button>
+      <button class="tab-btn" data-tab="progress" type="button">
+        <span class="tab-ic">🏆</span>
+        <span class="tab-lbl" data-i18n="nav_progress">Fortschritt</span>
+      </button>
+    </nav>
+  </div>
+
+  <div id="player-overlay" class="overlay hidden" role="dialog" aria-modal="true"></div>
+  <div id="modal-overlay" class="modal-backdrop hidden" role="dialog" aria-modal="true"></div>
+
+  <script src="js/splash.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/athlete.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
