@@ -598,3 +598,199 @@
       timeLeft: cfg.work,
       workSec: cfg.work,
       restSec: cfg.rest,
+      paused: false,
+      startedAt: Date.now(),
+      timerId: null
+    };
+    renderPlayer();
+    player.timerId = setInterval(tickPlayer, 1000);
+  }
+
+  function stopPlayer() {
+    if (player && player.timerId) clearInterval(player.timerId);
+    const ov = document.getElementById('player-overlay');
+    const st = ov.querySelector('.athlete-stage');
+    if (st) window.RRAthlete.unmount(st);
+    ov.classList.add('hidden');
+    ov.innerHTML = '';
+    player = null;
+  }
+
+  function tickPlayer() {
+    if (!player || player.paused || player.phase === 'done') return;
+    player.timeLeft -= 1;
+    if (player.timeLeft <= 3 && player.timeLeft > 0) {
+      window.RRAudio.tick();
+    }
+    if (player.timeLeft <= 0) {
+      advancePlayer();
+      return;
+    }
+    const tEl = document.getElementById('p-timer');
+    if (tEl) tEl.textContent = formatTime(player.timeLeft);
+  }
+
+  function advancePlayer() {
+    if (!player) return;
+    if (player.phase === 'work') {
+      if (player.index >= player.exercises.length - 1) {
+        finishPlayer();
+        return;
+      }
+      player.phase = 'rest';
+      player.timeLeft = player.restSec;
+      window.RRAudio.restChime();
+    } else {
+      player.index += 1;
+      player.phase = 'work';
+      player.timeLeft = player.workSec;
+      window.RRAudio.startWork();
+    }
+    renderPlayer();
+  }
+
+  function finishPlayer() {
+    if (!player) return;
+    clearInterval(player.timerId);
+    player.phase = 'done';
+    window.RRAudio.finishFanfare();
+    const elapsedMin = Math.max(1, Math.round((Date.now() - player.startedAt) / 60000));
+    state.history.unshift({
+      ts: Date.now(),
+      title: player.title,
+      minutes: elapsedMin,
+      exercises: player.exercises.length
+    });
+    if (state.history.length > 60) state.history.length = 60;
+    saveState();
+    render();
+    renderPlayerDone(elapsedMin);
+  }
+
+  function formatTime(s) {
+    const m = Math.floor(s / 60);
+    const r = s % 60;
+    return m > 0 ? `${m}:${String(r).padStart(2, '0')}` : `${r}s`;
+  }
+
+  function renderPlayer() {
+    const ov = document.getElementById('player-overlay');
+    const oldSt = ov.querySelector('.athlete-stage');
+    if (oldSt) window.RRAthlete.unmount(oldSt);
+    ov.classList.remove('hidden');
+
+    const ex = player.exercises[player.index];
+    const nextEx = player.exercises[player.index + 1];
+    const shownEx = player.phase === 'rest' && nextEx ? nextEx : ex;
+    const pct = Math.round(((player.index + (player.phase === 'rest' ? 0.5 : 0)) / player.exercises.length) * 100);
+
+    ov.innerHTML = `
+      <div class="player-top">
+        <button class="btn btn-ghost btn-sm" id="p-quit" type="button">✕ ${esc(t('btn_quit'))}</button>
+        <span class="brake-pill">${esc(t('brake_warn'))}</span>
+        <span class="pill">${player.index + 1} / ${player.exercises.length}</span>
+      </div>
+      <div class="prog-track"><div class="prog-fill" style="width:${pct}%"></div></div>
+      <div class="player-grid">
+        <div class="stage-card">
+          <span class="phase-badge ${player.phase}">${esc(player.phase === 'work' ? t('phase_work') : t('phase_rest'))}</span>
+          <div class="athlete-stage" id="p-stage"></div>
+        </div>
+        <div class="player-info">
+          <div class="timer-row">
+            <div>
+              <h2 class="ex-title-lg">${esc(loc(shownEx.name))}</h2>
+              <div class="ex-next">${player.phase === 'rest' ? esc(t('up_next')) : (nextEx ? esc(t('up_next')) + ': ' + esc(loc(nextEx.name)) : '🏁 Final!')}</div>
+            </div>
+            <div class="timer-big" id="p-timer">${formatTime(player.timeLeft)}</div>
+          </div>
+          <p class="ex-cue">${esc(loc(shownEx.cue))}</p>
+          <div class="player-controls">
+            <button class="btn ${player.paused ? 'btn-teal' : 'btn-ghost'}" id="p-pause" type="button">
+              ${player.paused ? '▶ ' + esc(t('btn_resume')) : '⏸ ' + esc(t('btn_pause'))}
+            </button>
+            <button class="btn btn-ghost" id="p-plus10" type="button">${esc(t('btn_plus10'))}</button>
+            <button class="btn btn-primary" id="p-skip" type="button">${esc(t('btn_skip'))} ⏭</button>
+          </div>
+        </div>
+      </div>
+    `;
+
+    window.RRAthlete.mount(ov.querySelector('#p-stage'), shownEx.anim, shownEx.eq, {
+      isPaused: () => !player || player.paused
+    });
+
+    ov.querySelector('#p-quit').onclick = () => { window.RRAudio.tap(); stopPlayer(); };
+    ov.querySelector('#p-pause').onclick = () => {
+      window.RRAudio.tap();
+      player.paused = !player.paused;
+      const b = ov.querySelector('#p-pause');
+      b.className = 'btn ' + (player.paused ? 'btn-teal' : 'btn-ghost');
+      b.textContent = player.paused ? '▶ ' + t('btn_resume') : '⏸ ' + t('btn_pause');
+    };
+    ov.querySelector('#p-plus10').onclick = () => {
+      window.RRAudio.tap();
+      player.timeLeft += 10;
+      const tEl = document.getElementById('p-timer');
+      if (tEl) tEl.textContent = formatTime(player.timeLeft);
+    };
+    ov.querySelector('#p-skip').onclick = () => { window.RRAudio.tap(); advancePlayer(); };
+  }
+
+  function renderPlayerDone(mins) {
+    const ov = document.getElementById('player-overlay');
+    const oldSt = ov.querySelector('.athlete-stage');
+    if (oldSt) window.RRAthlete.unmount(oldSt);
+    ov.innerHTML = `
+      <div style="margin:auto;max-width:420px;width:100%" class="comic-card">
+        <div style="text-align:center;font-size:3rem">🏆</div>
+        <h2 style="text-align:center;font-family:var(--font-head);font-size:1.8rem;margin:4px 0">${esc(t('done_title'))}</h2>
+        <p style="text-align:center;color:var(--muted);margin:0 0 14px">${esc(t('done_sub'))}</p>
+        <div class="stats-strip" style="grid-template-columns:1fr 1fr">
+          <div class="stat-box"><div class="stat-val">${mins} ${esc(t('min_short'))}</div><div class="stat-lbl">${esc(t('done_time'))}</div></div>
+          <div class="stat-box"><div class="stat-val">${player.exercises.length}</div><div class="stat-lbl">${esc(t('done_exs'))}</div></div>
+        </div>
+        <button class="btn btn-primary btn-block" id="p-done-home" type="button">${esc(t('done_home'))}</button>
+      </div>
+    `;
+    ov.querySelector('#p-done-home').onclick = () => { window.RRAudio.tap(); stopPlayer(); };
+  }
+
+  // ==================== BOOT ====================
+  function init() {
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.onclick = () => {
+        window.RRAudio.unlock();
+        window.RRAudio.tap();
+        currentTab = btn.getAttribute('data-tab');
+        render();
+      };
+    });
+    document.getElementById('btn-settings').onclick = () => {
+      window.RRAudio.unlock(); window.RRAudio.tap(); openSettingsModal();
+    };
+    document.getElementById('btn-sound-quick').onclick = () => {
+      window.RRAudio.unlock();
+      state.sound = !state.sound;
+      saveState(); syncAudio();
+      if (state.sound) window.RRAudio.tap();
+    };
+
+    if ('serviceWorker' in navigator && location.protocol === 'https:') {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+
+    render();
+  }
+
+  window.__back = function() {
+    const mov = document.getElementById('modal-overlay');
+    if (mov && !mov.classList.contains('hidden')) { closeModal(); return true; }
+    const pov = document.getElementById('player-overlay');
+    if (pov && !pov.classList.contains('hidden')) { stopPlayer(); return true; }
+    if (currentTab !== 'home') { currentTab = 'home'; render(); return true; }
+    return false;
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
